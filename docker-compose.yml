@@ -1,0 +1,58 @@
+version: "2.4"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: baseline
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?missing password}
+    restart: unless-stopped
+    mem_limit: 320m
+    networks: [private]
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d baseline"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  worker:
+    image: baseline:1
+    build: .
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+    restart: unless-stopped
+    mem_limit: 850m
+    cpus: 1
+    volumes: ["./:/app:ro","models:/models"]
+    networks: [private,egress]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL","find /models/pulse -mmin -5 | grep pulse"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+  web:
+    image: baseline:1
+    command: ["uvicorn","api:app","--host","0.0.0.0","--port","8080","--no-proxy-headers","--no-access-log"]
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-}
+    restart: unless-stopped
+    mem_limit: 192m
+    ports: ["10.11.12.6:8095:8080"]
+    volumes: ["./:/app:ro"]
+    networks: [private,edge]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u;u.urlopen('http://localhost:8080/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  private: {internal: true}
+  egress: {}
+  edge: {}
+volumes:
+  data: {}
+  models: {}

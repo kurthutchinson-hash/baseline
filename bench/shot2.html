@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baseline | Shooting profiles</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1060px;background:#0a141e;color:#eaf2f8;font:16px/1.5 system-ui;padding:32px 4% 60px}section{background:#111f2c;border:1px solid #2b3d4d;padding:clamp(14px,3vw,26px);border-radius:15px;margin:20px 0}header,small{font-weight:700;font-size:12px;letter-spacing:2px;color:#62e1c6}h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:16px 0}h2{font-size:22px;margin:0 0 10px}p{color:#b0c3d1;max-width:78ch}label{display:inline-block;margin:0 10px 8px 0}select{display:block;margin-top:5px;font:inherit;color:inherit;background:#152c3d;border:1px solid #3d586a;border-radius:7px;padding:8px}article{overflow:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #2b3d4d;padding:9px 8px}td:first-child,th:first-child{text-align:left;padding-left:0}th{color:#aabecd;font-size:13px}.pos{color:#62e1c6}.neg{color:#ffb486}.line{display:grid;grid-template-columns:130px 1fr 70px;align-items:center;gap:8px;margin:13px 0}.line span{text-align:right;font-variant-numeric:tabular-nums}.line i{display:block;height:10px;border-radius:4px;background:#62e1c6}b{color:#f6f9fc}.bar{background:#223646;border-radius:4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:680px){.grid{grid-template-columns:1fr;gap:10px}.line{grid-template-columns:102px 1fr 58px;font-size:14px}}
+</style>
+<header>BASELINE &nbsp; / &nbsp; SHOOTING STUDY 02</header>
+<h1>Which shooting skills last?</h1>
+<p>2006–07 through 2025–26 · 20 champions · 80 checkpoints · 32 million simulations. Explore historical forecasts alongside actual playoff shooting.</p>
+<section><h2>Championship forecasts</h2>
+<label>League checkpoint<select id="point"><option value="all">All checkpoints</option><option value="10">10 games</option><option value="25">25 games</option><option value="41">41 games</option><option value="60">60 games</option></select></label>
+<p>Each row adds a shooting measure to Baseline. Lower Brier and log loss are better. Negative changes favor the added measure. Intervals resample whole seasons and are unadjusted for multiple comparisons.</p>
+<article id="forecast"></article><p id="changes"></p>
+</section>
+<section><h2>What carries forward?</h2>
+<label>Future sample<select id="window"><option value="play">First four playoff games</option><option value="next">Next ten regular-season games</option></select></label>
+<p id="period"></p><div class="grid"><div><small>AVERAGE ABSOLUTE ERROR</small><div id="mae"></div></div><div><small>AVERAGE TEAM CORRELATION</small><div id="carry"></div></div></div>
+<p>Errors are in percentage points. Shorter bars mean more accurate predictions. Correlations compare teams within each season on the same measure before and after the cutoff. Volume measures three-point attempts per 100 possessions.</p>
+</section>
+<section><h2>Team profile</h2>
+<label>Season<select id="year"></select></label><label>Team<select id="team"></select></label><label>Games<select id="stage"><option>10</option><option>25</option><option>41</option><option selected>60</option></select></label>
+<p id="caption"></p><article id="profile"></article><p id="detail"></p><article id="pred"></article>
+<p>Depth estimates how many equally productive shooters would account for the same concentration of expected makes. Opponent gap is expected accuracy minus observed accuracy. A positive gap may reflect defensive pressure, shot selection or chance.</p></section>
+<section><h2>Shot quality in two separate samples</h2>
+<div class="grid"><div><small>NEAREST DEFENDER · 2014–15</small><div id="def"></div></div><div><small>LOCATION · 2006–07 TO 2024–25</small><div id="zone"></div></div></div>
+<p>Bars show three-point accuracy. Defender data covers 33,098 shots from 21 to 30 feet. The location sample includes 1,174,592 verified attempts. These samples describe shot conditions and are excluded from the championship models.</p>
+</section>
+<script>
+const rows=@@teams@@,summary=@@summary@@,persist=@@persistence@@;
+const el=id=>document.getElementById(id),val=id=>el(id).value;
+const names={base:'Baseline',skill:'Shooter history',depth:'Shooting depth',volume:'Attempt volume',consistency:'Consistency',luck:'Opponent gap',growth:'Volume growth',joint:'All six'};
+const fmt=(n,k=4)=>n==null?'—':Number(n).toFixed(k),pct=n=>n==null?'—':fmt(n,1)+'%',delta=n=>(n>0?'+':'')+fmt(n);
+function table(id,labels,data){el(id).innerHTML='<table><thead><tr>'+labels.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+data.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function bars(id,data,max,suffix=''){el(id).innerHTML=data.map(([name,v])=>'<div class=line>'+name+'<div class=bar><i style="width:'+Math.min(100,100*Math.abs(v)/max)+'%"></i></div><span>'+fmt(v,2)+suffix+'</span></div>').join('')}
+function refresh(){
+let point=val('point'),sample=val('window'),sub=summary.filter(x=>x.stage==point);
+table('forecast',['Feature','Brier','Change','95% interval','Log loss','Top pick won'],sub.map(x=>[names[x.model],fmt(x.brier),x.model=='base'?'—':'<span class="'+(x.delta_brier<0?'pos':'neg')+'">'+delta(x.delta_brier)+'</span>',x.model=='base'?'—':fmt(x.lo_brier)+' to '+fmt(x.hi_brier),fmt(x.loss),pct(100*x.top1)]));
+el('changes').textContent='Adding all six changed the favorite in '+sub.find(x=>x.model=='joint').changed+' of '+(point=='all'?80:20)+' forecasts.';
+const metric=m=>persist.find(x=>x.stage==point&&x.window==sample&&x.metric==m).avg;
+el('period').textContent=el('point').selectedOptions[0].text+' · '+(sample=='play'?'16 playoff teams per season':'Only teams with ten regular-season games left');
+bars('mae',[['Team 3P%',metric('raw_mae')],['Shooter history',metric('skill_mae')],['Opp. 3P%',metric('defense_mae')],['Opp. expected',metric('adjusted_mae')]],8);
+bars('carry',[['3P%',metric('pct_corr')],['Volume',metric('volume_corr')]],1)}
+for(let y=2026;y>=2007;y--)el('year').add(new Option((y-1)+'–'+String(y).slice(-2),y));
+for(const t of [...new Set(rows.map(x=>x.team))].sort())el('team').add(new Option(t,t));
+function profile(){
+let x=rows.find(r=>r.year==val('year')&&r.team==val('team')&&r.stage==val('stage'));
+el('caption').textContent=x.team+(x.champion?' · Champion':'')+' · '+x.gp+' games played through '+x.cut;
+table('profile',['Measure','Through cutoff','Next 10','Playoff games 1–4'],[['3P%',pct(x.pct),pct(x.next_pct),pct(x.play_pct)],['Attempts / 100',fmt(x.volume,1),fmt(x.next_rate,1),fmt(x.play_rate,1)],['Opponent 3P%',pct(x.oppPct),pct(x.next_oppPct),pct(x.play_oppPct)]]);
+el('detail').textContent='Shooter estimate '+pct(x.skill)+' · Depth '+fmt(x.depth,1)+' · Opponent gap '+fmt(x.luck,2)+' pp';
+table('pred',['Championship forecast','Title probability','Change (pp)'],Object.keys(names).map(m=>[names[m],fmt(100*x[m+'_title'],2)+'%',m=='base'?'—':fmt(100*(x[m+'_title']-x.base_title),2)]))}
+el('year').onchange=()=>{el('team').value=rows.find(x=>x.year==val('year')&&x.champion).team;profile()};el('team').onchange=el('stage').onchange=profile;
+el('point').onchange=el('window').onchange=refresh;el('year').onchange();refresh();
+bars('def',[['Under 2 ft',23.308],['2 to <4 ft',31.536],['4 to <6 ft',34.908],['6 ft or more',38.893]],45,'%');bars('zone',[['Corner',38.79],['Other threes',34.90]],45,'%');
+</script></html>

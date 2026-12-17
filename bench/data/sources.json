@@ -1,0 +1,154 @@
+{
+  "elo.csv": {
+    "url": "https://raw.githubusercontent.com/fivethirtyeight/data/master/nba-elo/nbaallelo.csv",
+    "sha256": "d46ed3540ee8d9eca31b3e94cc8c777e0be5156173d814ebf65b8195e8d616bc"
+  },
+  "t1997.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_1997.csv",
+    "sha256": "6109c0ab07708fc3b463bf97dc50c32072d22d29b17dcd85fd3544b5412fb48a"
+  },
+  "p1997.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_1997.csv",
+    "sha256": "23976e6743a8ab4c2247886d25dd43eee1003a0f886de9265a0b43a0de0c16f4"
+  },
+  "t1998.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_1998.csv",
+    "sha256": "476f08eda4714308996f1bd0dfbe867596a4cc8bebf04330907767edc1a77012"
+  },
+  "p1998.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_1998.csv",
+    "sha256": "d6e4e1943f6b0113944ef9a2f582e7e2c9b156168e191d02eb7bdbee2da6422a"
+  },
+  "t1999.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_1999.csv",
+    "sha256": "7379776f72a6d537242b477a424d7140d96f24cb7d8fdcb63340771bf7b4ad7d"
+  },
+  "p1999.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_1999.csv",
+    "sha256": "83075eb1cf8a719b0c840deb9a2328bf6dd771e77b88332eadcc79014149b441"
+  },
+  "t2000.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_2000.csv",
+    "sha256": "250e4c2074c6855e62d9d6288630784eaad2dfd2027b7226e35251d018e20560"
+  },
+  "p2000.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2000.csv",
+    "sha256": "a8c1bbdefa37a4daea62ca0d10d82fad029487ad141b66f12525e4b99e5d64d9"
+  },
+  "t2001.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_2001.csv",
+    "sha256": "23103dd6856fe86e7273b3cd9694802b15f05dfb7e35ae53c28d7f76b19d6647"
+  },
+  "p2001.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2001.csv",
+    "sha256": "faf980fff4432cb6f34744f5da7f8cca6f01434e5f57e00e55cb3dab86e80a48"
+  },
+  "t2002.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_2002.csv",
+    "sha256": "992a0567025fd64beba7f6c8854294e3fd36a0579ea6defadd5b6a63d497d866"
+  },
+  "p2002.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2002.csv",
+    "sha256": "7c75782909797c3a8d7fe754e7ac4b07f93b73475323c405283bf6ac8bc879b4"
+  },
+  "t2003.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_2003.csv",
+    "sha256": "8eac2f3f8217c5e2f554fde2a1def841f991c491f433858590b21ca9744cfbde"
+  },
+  "p2003.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2003.csv",
+    "sha256": "697168e954c8b025ceb502f12d682f23fde03f4406a576228c952a3a08e17a4d"
+  },
+  "p2004.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2004.csv",
+    "sha256": "b7f7db4c01149b96ecedf191c11f2f6ac2920bf4c71271a8b63134c0b6b488da"
+  },
+  "p2005.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2005.csv",
+    "sha256": "1e48d5ddc8586dedb788e4f58e95cb5d05c43816b8b40faa0e5d78d8cb8d5877"
+  },
+  "p2006.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2006.csv",
+    "sha256": "ffdcdb0c9ae2a21c9d65f06ba25a20241831b6ce2c8b31e25c97d5668c46fbc1"
+  },
+  "p2007.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2007.csv",
+    "sha256": "9fb714b8799ded63a7bd645f0b5f2f629a7f80edbab817204d81b58801326044"
+  },
+  "p2008.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2008.csv",
+    "sha256": "31b0146fecd36460d32f3b6928b2ef1779e2ddcc9f5dc93f0def5110c107a6b5"
+  },
+  "p2009.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2009.csv",
+    "sha256": "abf01a9e1bbf54b82d47a08f0148cd2972f199aae379fa7cfdb4f5145a6399c0"
+  },
+  "p2010.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2010.csv",
+    "sha256": "3854801f6cb739dbaf5de09ef69bd8fb3626dabfb46b9d6d22953713257f90b6"
+  },
+  "p2011.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2011.csv",
+    "sha256": "15c2c678c7c3859b53d2b6e7416bb8d9d3deec3d704495b9494f6fba3575a6b7"
+  },
+  "p2012.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2012.csv",
+    "sha256": "51d2ec47bff3380fc157bc82d662886039d97fa8d4362467825dd6bd891f3485"
+  },
+  "p2013.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2013.csv",
+    "sha256": "22b23a338f9c9a8232dd2e52f5606fa2656721252f1e9296bd6f405343d563bd"
+  },
+  "p2014.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2014.csv",
+    "sha256": "8c1663bf90aaa38ac6a840669351b4476850cf47b2f5b49c1f1bb0d26123e9d3"
+  },
+  "p2015.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2015.csv",
+    "sha256": "50dc43558c6a59a0c2db857508c4ba2ef13f312aacb867bb6ff8034283d8d6a3"
+  },
+  "p2016.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2016.csv",
+    "sha256": "f3c38988f607d8959a2c73443be2290e6f851e76696c04cb70face9cbed5ac55"
+  },
+  "p2017.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2017.csv",
+    "sha256": "79255b483c477b9fd28136c3efcf616dbb8bc8be44c9efe6e40d4c4312cd8bfa"
+  },
+  "p2018.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2018.csv",
+    "sha256": "d079669de67c79f27f191fcfa64ca7f610fca378823e5ae4fc51409ee76aa12f"
+  },
+  "p2019.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2019.csv",
+    "sha256": "316e97cd9609ce49928c2644c6166c7a248faaff1e04753bda95b9e2821d31c7"
+  },
+  "p2020.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2020.csv",
+    "sha256": "45ac7233893ad7b0a61970a31408bb876e7c46768b7cc96f2931dfcb07fa1ea8"
+  },
+  "p2021.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2021.csv",
+    "sha256": "171b9ebdd41fc787d4a51f44a72a65c6e8f866fa6bb78c28d0b242a6af0e49cd"
+  },
+  "p2022.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2022.csv",
+    "sha256": "8d2960d33fd0a9c787f00da915ccb74419d5d46e2d7dddf05a9d93ed9f9f6b40"
+  },
+  "p2023.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2023.csv",
+    "sha256": "33bd3f9813429d2f3a57e4453196e734b5ddcc99c7e1be09c4a616cfd1ea628d"
+  },
+  "p2024.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2024.csv",
+    "sha256": "7a2a57f37309a067d77fd3acd72b70aeb71366006b41e8c9a3544c4f7ea03e27"
+  },
+  "p2025.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2025.csv",
+    "sha256": "71645d3569e0c0a94e51d136c6454f20d59d70f4b518c62c6bbbdb9e905cb7c0"
+  },
+  "p2026.csv": {
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2026.csv",
+    "sha256": "decaee33440ec8bd26d21152d61b4b69970bed45c3d07ede42f2700b7bd364e7"
+  }
+}

@@ -1,0 +1,69 @@
+# Historical benchmarking operations and methods
+
+## Reproduce
+
+The package includes the exact compact inputs in bench/data, the prices and their source metadata in markets.json, source hashes in sources.json, fit and simulation code, SQL migrations, browser tests and a copy of both reports. Keep bench/data outside dist. No network access is needed by the simulation container.
+
+On Labs the project root is /home/one1/baseline. The deployment uses the existing baseline:1 Python 3.12 image, PostgreSQL 16 and baseline_models volume. The host compiler is g++. Run from the project directory as the authorized operator. For a fresh installation follow DEPLOYMENT.md, allow the initial schema to initialize, back up the database, then apply the migrations. Existing Labs has already been migrated.
+
+```sh
+umask 077
+docker exec baseline_db_1 pg_dump -U postgres -Fc baseline > ~/baseline-backups/before-study-$(date +%s).dump
+docker exec -i baseline_db_1 psql -v ON_ERROR_STOP=1 -U postgres baseline < bench/001_history.sql
+docker exec -i baseline_db_1 psql -v ON_ERROR_STOP=1 -U postgres baseline < bench/002_views.sql
+sh bench/run.sh start
+sh bench/run.sh status
+docker logs --tail 10 baseline-archive-wf3
+```
+
+Once the container exits with code zero, run the following.
+
+```sh
+sh bench/run.sh publish
+docker exec -i baseline_db_1 psql -U postgres baseline < bench/audit.sql
+curl -fsS https://baseline.qsaf.net/api/benchmark -o study.json
+curl -fsS https://baseline.qsaf.net/api/benchmark.csv -o study.csv
+python3 bench/verify_export.py
+```
+
+The operator job uses no network, at most 0.85 CPU and 790 MiB RAM. The forecast site remains online. Outputs are atomically renamed under /models/bench/WF-3-50000. A stopped job resumes by skipping completed records. A changed input hash fails closed. Use a new version, container name and output folder for changed inputs. The WF-3 run reused WF-2 rows only where team features, columns, fitted coefficients and cutoff were identical outside changed Cup and off-grid cases. A fresh run without REUSE_WF2 recomputes them. To independently recompute without disturbing the live volume, mount the same tree read-only and a separate fresh volume at /models. Keep compiler, seeds, ordered inputs, Python package versions and BLAS thread limits fixed. Simulation timestamps will differ.
+
+The scoring transaction inserts an immutable run, game-date and player snapshots, coefficients, seeds, 30-by-14 simulation matrices, outcomes and per-book prices. Matrix columns are wins, losses, regular conference rank, playoff qualification, Finals, title and playoff seeds 1 through 8. The reports contain grade, matched and sensitivity results, consensus and feature deltas. The API reads the newest committed report, caches it for one minute and caches CSV bytes by run ID. Historical publication is operator-only. Data changes append a new run. Do not truncate study tables. If rollback is needed, restore the previous client bundle and API files, restart only the Baseline web container and leave the study data in place. Use OPERATIONS.md for full recovery.
+
+## Data and timing
+
+Historical team inputs start with the supplied Eoin Moore extracts. For earlier dates and individual attempts see the [SportsDataverse release archive](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_player_boxscores) and [FiveThirtyEight historical game log](https://github.com/fivethirtyeight/data/tree/master/nba-elo). The independent Elo file provides dates and score checks only. No Elo rating is used. Franchises map to current codes. New Orleans and Charlotte use distinct franchise histories. The original source data stays unchanged. The reconstruction fixes two impossible ties confirmed by player totals and independent scores (Portland 105–102 Toronto, Memphis 91–90 Dallas). One 1996 game required a date match by teams. Two Chicago–Orlando games had identical scores. The 1997 season supplies prior history only. Player three-point attempts reconciled except a two-attempt aggregate discrepancy in the season ending 2026. Absence and continuity are appearance proxies, without historical medical reports or full transaction histories. Opening coaches are available from 2004. Earlier missing coach history is centered at zero.
+
+Use the first end of an NBA date with 150, 375, 615 or 900 completed games. Store actual team counts including same-day overshoot. Preseason freezes before opening day. Playoffs freeze before the first round with play-in winners derived from the completed play-in scores. The separate percentage calculation uses 10/82, 25/82, 41/82 and 60/82 of scheduled games, rounded upward. Standard 82-game schedules reuse the corresponding forecasts. For the 66-game 2012 season and 72-game 2021 season, percentage checkpoints have separate fits and paths. The 2020 target follows the 82-game plan before the suspension.
+
+Training starts with the 1999–2000 season. The first evaluation uses seven completed seasons. The prior 1996–99 histories supply shooting and other lagged inputs. Each training year freezes features at the corresponding checkpoint. Remaining regular games and playoff results in prior seasons provide labels. No evaluation-year outcome is passed to the fit. There is no search over held-out hyperparameters. Fixed scaling and L2 C=0.035 follow the prototype. Postseason interactions share regular-season slopes. WF-3 extends v1.1 with explicitly reconstructed features. It is a retrospective study, not a contemporaneous record of published forecasts.
+
+Full D includes winning percentage, adjusted offense and defense, point margin, strength of played and remaining schedules, home and road win rates, prior margin, recent playoff wins, coach form, player and opponent three-point corrections, last-five absence and returning-player appearance share. Corrections pool actual attempts from the current and preceding three seasons. Matchups use residual margins. A uses win rate, B uses unadjusted net efficiency and C uses adjusted offense and defense. All retain home and playoff terms. E through H separately remove shooting, absence, coaching or experience and refit. At preseason current-year features are zero. A through C then have very little information. I is market pricing and J is an equal probability blend. Neither enters independent fitting.
+
+Known future fixtures are approximated with archived pairings stripped of future scores. Full archived schedule revisions were unavailable. Flexible Cup pairings from 2023–24 onward are replaced before group resolution by a seeded conference cycle, one home and one away game per team. The canceled Boston–Indiana game in April 2013 is restored before cancellation. The 2019–20 model prior to suspension fills remaining home and away slots to 41 each, using no bubble results. After the restart the engine removes home advantage and applies the special eighth-place play-in. The 2021 and later tournaments use the seven-to-ten play-in. Division leaders receive a top-four berth through 2015. Remaining ties use head-to-head, division and conference records where implemented, and random fallback for unresolved ties. Multiway restarts, division winner ties, eligible-opponent records, some neutral sites and exceptional Cup conditions are approximate. Finals use 2–3–2 through 2013 and 2–2–1–1–1 afterward. See the NBA announcements on [seeding](https://pr.nba.com/nba-playoff-seeding-changes), [Finals format](https://pr.nba.com/nba-finals-format-change-2014/) and [bubble qualification](https://www.nba.com/nba-returns-2020-faq).
+
+## Market protocol
+
+Basketball Reference supplied 600 opening prices. The 210 overlapping original prices agree exactly. Sports Betting Dime chart averages are aggregate quotes. Their constituent book prices and capture clocks cannot be inferred. A CBS Philadelphia publication records the 2015 Bovada field with a publication timestamp, used as the public availability proxy. These are the 16 eligible teams. Eliminated teams receive zero in that playoff-only benchmark. Sports Odds History direct requests returned 503. Historical game lines were rejected because a game winner is a different market. There was no paid subscription.
+
+The archive includes 209 boards with 2,893 quoted prices. Unknown timestamps remain null. A source day is never silently converted to midnight. The confirmed postseason publication is labeled A* separately. Complete preseason boards lack individual times and are graded D for midseason use. November 2, 2018 lies within seven days of the 10-game date. Use a conservative previous-day replay, C sensitivity only. December 15, 2024 follows the target by one day and is D. No price is interpolated or carried forward. Incomplete boards have null normalized probabilities.
+
+For a new verified historical board, add an entry to a private bench/data/verified.json array following markets.json. Require an unambiguous sportsbook, provenance, published and effective timestamp with UTC offset, retrieval time, verified_cut as YYYYMMDD after the last completed league game date, a complete prices mapping, and confirmation that no game was in progress. The operator must independently check the time against the historical slate, verify that all results through the stated date were available, and reject intraday partial slates. Set kind to verified. A capture before the next slate with the same cutoff is A. The previous 72 hours qualify for B and the previous week for C only when aligned. D receives no primary weight. For a different completed-game date run bench/engine.py with an additional @YYYYMMDD argument in the limited container. Off-grid fits train at the same game exposure in preceding seasons. Preserve all old data. Run the tests and republish the report. Consensus averages independently normalized complete boards at the same cutoff and quality. No incomplete board enters consensus.
+
+Positive American prices convert to 100/(100+price) and negative prices to abs(price)/(100+abs(price)). Decimal is the reciprocal. Proportional normalization divides by the sum. Power normalization solves sum(p^k)=1. Model-minus-market gaps are descriptive, not returns.
+
+## Inference and monitoring
+
+Tied teams receive fractional top-k credit, midranks and average reciprocal rank over tied slots. Discovery uses midrank. Brier is the sum across 30 teams. For log loss only, probabilities use (50000p + 0.5)/(50000 + 15) symmetrically to avoid infinities. Calibration uses edges at 1%, 2.5%, 5%, 10%, 20%, 30%, 50% and 75%. ECE weights absolute bin gaps by team count. Intervals resample full seasons 10,000 times, seed 20261217. Repeated checkpoints are averaged within a season for paired inference. The exact two-sided binomial test considers discordant untied favorites. Verdict rules require ten or more independent seasons and both probabilistic endpoints to agree after Bonferroni adjustment across 14 market tests or 98 feature tests. Ordinary 95% intervals in tables are exploratory. Multiple-testing intervals are stored separately. Proportion-based and environmental breakdowns are sensitivities only.
+
+The prospective trigger retains the first successful daily publication in Chicago time, including data cutoff, team and player fields, latest available injury report, and matching odds already in the database. Later boards remain in the timestamped odds ledger. Same-day corrections cannot overwrite a prospective record. The checkpoint trigger requires consecutive daily coverage, a successful score check and a fresh game date. It skips unobserved past thresholds. The 2026–27 tracking period is season-specific. Review /api/status after outages. No live sportsbook credentials have been added. Prospective results must not be merged into retrospective tests.
+
+## Dated odds supplement · WF-3-34f3198804803c
+
+The [Sports Betting Dime archive](https://www.sportsbettingdime.com/nba/futures/championship-odds/past-seasons/) embeds a [Sportradar chart](https://w.genai.sportradar.com/w/UyXmvRQgs6RaVI6bv4Gw?season_id=sr%3Astage%3A1285547). Its three groups supply 708 American quotes on 38 dates. Eight complete boards precede the season, ten complete boards fall within it and twenty partial boards remain inventory only. Some negative quotes have inconsistent displayed percentages. Use the signed American quote and recompute implied probabilities. All ten complete in-season boards have positive quotes. Preserve research/sportradar.json as the captured tooltip record. The retrieval timestamp does not indicate when odds were offered.
+
+From the release root, run python bench/sportradar.py with pandas to reproduce bench/data/sportradar.json and print the run.sh forecast keys. The browser capture utility web/read-archive.mjs requires Playwright and Edge. Run it only in a separate working copy to preserve evidence. The two market source files together hold 209 boards. No historical prices enter training.
+
+Select complete 30-team dated boards after opening day through the final regular-season date. Use the preceding calendar day as the last permitted game date. For example, November 10, 2025 coincides with the 10-game checkpoint, but the November 9 replay contains only 147 games. Never assign the closing slate to that price. Two illustrative checks under Data quality overlap this supplement and are counted once. Scores average within season, then across seasons. Do not use repeated dates as independent championships.
+
+The job saves 176 snapshots and 1,408 variant runs. Download the Dated odds CSV as dated.csv alongside study.json. Run python bench/verify_dated.py from the release root to check the 840 team rows, prices, cutoffs, normalization, blend and scoring. The primary CSV remains separate. The JSON includes both studies.

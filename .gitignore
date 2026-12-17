@@ -1,0 +1,14 @@
+.env
+*.zip
+*.log
+__pycache__/
+node_modules/
+dist/
+*.dump
+
+.bench/
+research/
+*.tgz
+*.tar.gz
+*.so
+bench/data/verified.json
