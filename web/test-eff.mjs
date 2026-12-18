@@ -63,9 +63,15 @@ try {
           assert.equal(r.rows.length, 12);
           assert.equal(r.sweep.length, 9);
           assert(Math.abs(r.sweep[6].change - r.sweep[6].att * 0.15) < 0.001);
-          assert.equal(r.rows[0].title, 0.20964);
-          assert.equal(r.rows[1].title, 0.19274);
-          assert.equal(r.rows[4].title, 0.16554);
+          const live = await (
+            await p.request.get(url + "eff/live.json")
+          ).json();
+          for (const [index, model] of [
+            [0, "B"],
+            [1, "A"],
+            [4, "C"],
+          ])
+            assert.equal(r.rows[index].title, live[model].rows.BOS.title);
           assert(
             r.rows[5].title < r.rows[0].title &&
               r.rows[6].title > r.rows[0].title,

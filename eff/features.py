@@ -1,19 +1,23 @@
 """Feature preparation. Freeze team and player information on the league cutoff."""
-import pandas as pd,numpy as np,json,sys
+import pandas as pd,numpy as np,json,sys,os
 from pathlib import Path
 from sklearn.linear_model import Ridge
 from functools import lru_cache
 R=Path(__file__).resolve().parent
 sys.path.insert(0,str(R.parent/'bench'))
 import engine as e
-G=pd.read_csv(R/'data/games.gz').sort_values(['date','game'])
-P=pd.read_csv(R/'data/players.gz')
+data=Path(os.environ['EFF_STAGE']) if os.getenv('EFF_STAGE') else R/'data'
+G=pd.read_csv(data/'games.gz').sort_values(['date','game'])
+P=pd.read_csv(data/'players.gz')
 P['a2']=P.fa-P.a;P['m2']=P.fm-P.m
 P['a3']=P.a;P['m3']=P.m;P['af']=P.ta;P['mf']=P.tm
 reg={y:s for y,s in G[G.post==0].groupby('year')}
 boxes={y:s for y,s in P[P.post==0].groupby('year')}
 cols='a2 m2 a3 m3 af mf mins tov'.split()
 hist=P[P.post==0].groupby(['year','pid'])[cols].sum()
+if os.getenv('EFF_STAGE'):
+ hist=pd.read_csv(R/'daily/hist.gz').set_index(['year','pid']).sort_index()
+ boxes[2026]=pd.read_csv(R/'daily/last.csv')
 def pool(y,cut,post=False):
  s=boxes[y];s=s[s.date<=cut]
  old=hist.loc[y-3:y-1].groupby('pid').sum()

@@ -32,3 +32,7 @@ Added optional live shooting forecasts, a 14-season rolling replay, Shooting Lab
 ## December 17, 2026 · Shooting & Scoring Efficiency
 
 Renamed the shooting page and added game filters, scoring shares, cold-game records, player estimates, team scenarios, validation charts and exports. Preserved SL-1 and the old URL. Completed 240 historical forecasts plus isolated feature replays. Static research assets deploy alongside the unchanged FastAPI and PostgreSQL services.
+
+## December 18, 2026 · Daily refresh 1
+
+The worker refreshes shooting and pregame championship prices automatically. The overview uses the selected board, and the shooting comparison shows normalized DraftKings probabilities for matching game dates. Added last-good snapshots, stale warnings and scheduled retries. Preserved live model v1.1, SL-1, EFF-2 historical findings and WF-3.

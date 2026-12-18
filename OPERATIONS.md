@@ -1,6 +1,6 @@
 # Operations
 
-Run commands from /home/one1/baseline with PYTHONNOUSERSITE=1 exported. Inspect docker-compose ps, docker-compose logs --tail=80 worker and [job status](http://10.11.12.6:8095/api/status). Job timestamps are UTC. The clock schedules below use America/Chicago.
+The running containers mount /opt/baseline on Labs. Confirm the mount before releasing code. Use PYTHONNOUSERSITE=1 for docker-compose. Inspect docker logs --tail=80 baseline_worker_1 and [job status](https://baseline.qsaf.net/api/status). Job timestamps are UTC. The schedules below use America/Chicago.
 
 | Job | Schedule | Scope |
 |---|---|---|
@@ -9,12 +9,18 @@ Run commands from /home/one1/baseline with PYTHONNOUSERSITE=1 exported. Inspect 
 | Rosters | 04:30 daily | ESPN league and 30 team lists |
 | Forecast | 05:00 daily | Regenerate the model from compact inputs and cached boxes |
 | Injuries | Every even hour at :10 | ESPN secondary reports |
-| Market | 00:00, 06:00, 12:00, 18:00 | Local CSV inbox only |
+| Vegas | 05:10, 11:10, 15:10 | DraftKings championship futures via ESPN before the first game |
+| Shooting | 05:20 daily | Team and player boxes, shot locations and forecasts A, B and C |
+| Supplemental markets | 00:00, 06:00, 12:00, 18:00 | Local CSV inbox |
 | Validation | Sunday 03:00 | Expanding-window replays and checkpoint diagnostics |
 
 The worker checks the local season schedule. New game dates require updating engine/data/schedule.csv if the league reschedules a game. Preserve all 1,230 fixtures. An incomplete day stops the import. Box scores must reconcile player points and threes with team totals. Requests are spaced, have timeouts and retry transient failures up to three attempts. Authorization failures and rate limits stop the job. No credentials or paid feeds are used. The NBA CDN and official injury page returned 403, and NBA Stats timed out. ESPN availability and schema may change.
 
-The scheduler is in memory. After downtime check job timestamps. The next scores run catches missed dates. A worker heartbeat is checked every minute. Docker restarts exited containers, but a failed health check alone does not force a restart. Use the following manual retry commands only when the matching scheduled job is idle.
+The worker checks persisted job timestamps every minute and at startup. It catches up the latest due scores, forecast, Vegas and shooting runs. Failed jobs in this group retry after 5, 15 and 45 minutes, then every two hours until the next scheduled run resets the sequence. A closed slate skips prices. Missed prices are never backdated. A worker heartbeat is checked every minute. Docker restarts exited containers, but a failed health check alone does not force a restart. Use the following manual retry commands only when the matching scheduled job is idle.
+
+The dashboard checks status every five minutes. It prompts for a reload when a revision changes, preserving open simulations. Data warnings cover missing or lagging cutoffs, prices older than 18 hours, and forecast or shooting checks older than 26 hours. The previous scheduled game day becomes mandatory at 06:00. Review the fixed 2026–27 season inputs and market eligibility before postseason or season rollover.
+
+The worker stores each shooting revision as one efficiency row in feeds. It keeps the previous snapshot if required checks fail. A snapshot with at least 97% reconciled team play-by-play rows can publish with a warning and retry. The browser pins all three resources to one revision. The active deployment requires bench/sim.so and eff/eff.so built for the worker, frozen eff/daily inputs, and the baseline model volume. Run python test_daily.py inside the worker and node test-daily.mjs from web against the deployed site.
 
 ```sh
 docker exec baseline_worker_1 python -c 'import worker as w; w.job("scores",w.scores)'

@@ -8,14 +8,15 @@ sys.path.insert(0,str(R.parent/'bench'))
 import engine as e
 extra='corr2 corr3 corrf share rate volume hhi two free reb turn speed dr blocks bad floor ceil sd excess dep oefg orate ofree forced unc2 unc3 uncf opp2 opp3 oppf inter'.split()
 def inputs(y,k):
+    stage=Path(os.environ['EFF_STAGE']) if os.getenv('EFF_STAGE') and y==2027 else None
     if y<2027:
         cut=e.cutoff(y,k)
         obj=e.frame(y,cut)
     else:
-        g=pd.read_csv(R.parent/'engine/data/games.csv.gz').query('year==2027').copy()
+        g=pd.read_csv(stage/'games.gz' if stage else R.parent/'engine/data/games.csv.gz').query('year==2027').copy()
         g['won']=(g.pts>g.allowed).astype(int)
         e.regular[y]=g
-        e.boxes[y]=pd.read_csv(R/'data/live.csv')
+        e.boxes[y]=pd.read_csv(stage/'live.csv' if stage else R/'data/live.csv')
         cut=int(g.date.max())
         sched=pd.read_csv(R.parent/'engine/data/schedule.csv').query('date>@cut')
         fixture=e.fixture
@@ -23,11 +24,11 @@ def inputs(y,k):
         obj=e.frame(y,cut)
         e.fixture=fixture
     z,h,pairs,played,b=obj
-    t=pd.read_csv(R/'cache'/f'{y}-{k}.csv',index_col=0).reindex(e.teams).fillna(0)
+    t=pd.read_csv((stage or R/'cache')/f'{y}-{k}.csv',index_col=0).reindex(e.teams).fillna(0)
     assert np.allclose(t.gp,z.gp)
     parts=t[extra].copy()
     if os.getenv("QUALITY"):
-        zone=pd.read_csv(R/'data/zone-features.csv')
+        zone=pd.read_csv(stage/'zone-features.csv' if stage else R/'data/zone-features.csv')
         parts=parts.join(zone[(zone.year==y)&(zone.stage==int(k))].set_index('team')[['location','againstLocation','rimAllow','halfShare']])
         parts=parts.fillna(parts.mean()).fillna(0)
     other=parts.values

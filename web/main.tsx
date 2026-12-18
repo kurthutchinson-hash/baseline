@@ -219,6 +219,29 @@ const tc = ["team", "Team"],
   fin = ["finals", "Finals", pct],
   title = ["title", "Title", pct];
 function App() {
+  const [alerts, setAlerts] = useState<string[]>(D.freshness?.warnings || []);
+  React.useEffect(() => {
+    const id = setInterval(async () => {
+      try {
+        const r = await fetch("/api/status", { cache: "no-store" });
+        if (!r.ok) throw Error();
+        const { forecast, freshness } = await r.json();
+        const newer =
+          Date.parse(forecast[2]) !== Date.parse(D.generated) ||
+          freshness.shooting?.revision !== D.freshness?.shooting?.revision ||
+          freshness.vegas?.updated !== D.freshness?.vegas?.updated;
+        setAlerts([
+          ...freshness.warnings,
+          ...(newer
+            ? ["New data available. Reload to see the latest snapshot."]
+            : []),
+        ]);
+      } catch {
+        setAlerts(["Unable to check freshness. Displayed data may be stale."]);
+      }
+    }, 300000);
+    return () => clearInterval(id);
+  }, []);
   const [page, P] = useState(
       location.pathname === "/baseline-vs-vegas"
         ? 10
@@ -339,11 +362,10 @@ function App() {
       </select>
     </div>
   );
-  const gaps = by(selected, "gap"),
-    history = D.history.map(([d, v]) => ({
-      date: date(d),
-      Title: +(v[filter || team] * 100).toFixed(2),
-    }));
+  const history = D.history.map(([d, v]) => ({
+    date: date(d),
+    Title: +(v[filter || team] * 100).toFixed(2),
+  }));
   const week = D.history.find(
     ([d]) => Date.parse(date(D.last)) - Date.parse(date(d)) === 604800000,
   );
@@ -372,6 +394,10 @@ function App() {
       Baseline: +(m * 100).toFixed(2),
     };
   });
+  const gaps = by(
+    book.map((x) => ({ ...x, gap: x.diff / 100 })),
+    "gap",
+  );
   const players = D.players.filter((p) => p.team === team);
   const playerTable = (list) => (
     <Table
@@ -506,11 +532,20 @@ function App() {
                 ? choose
                 : null}
           </div>
-          {!!D.failures?.length && (
-            <p role="alert">
-              Refresh failed for {D.failures.join(", ")}. Showing the last
-              verified data.
-            </p>
+          {alerts.length > 0 && (
+            <div
+              role="alert"
+              style={{
+                borderLeft: "3px solid #e99645",
+                padding: "4px 12px",
+                marginBottom: 12,
+              }}
+            >
+              {alerts.map((msg) => (
+                <p key={msg}>{msg}</p>
+              ))}
+              <button onClick={() => location.reload()}>Reload data</button>
+            </div>
           )}
           {Date.now() - Date.parse(D.refresh?.[0] || D.generated) >
             36 * 3600000 && (
@@ -660,7 +695,10 @@ function App() {
                   </section>
                   <section>
                     <h2>Market gaps</h2>
-                    <p>DraftKings · Dec 15, 2026 · Archived</p>
+                    <p>
+                      {market[0]} · {market[1].slice(0, 16).replace("T", " ")}{" "}
+                      UTC
+                    </p>
                     {[gaps[0], gaps.at(-1)].map((x, i) => (
                       <button className="stat" key={i} onClick={() => go(5)}>
                         <b>{x.team}</b>
@@ -853,8 +891,12 @@ function App() {
                   ))}
                 </select>
                 <p>
-                  Archived · Games through {date(market[2])}. Overround{" "}
-                  {pct(sum - 1)}. Gap in percentage points.{" "}
+                  {board > 0 ? "Archived · " : ""}
+                  {market[0] === "DraftKings via ESPN"
+                    ? "Single sportsbook · Time shown is when Baseline fetched prices. "
+                    : ""}
+                  Games through {date(market[2])}. Overround {pct(sum - 1)}. Gap
+                  in percentage points.{" "}
                   {D.boards.length === 1
                     ? "One board available. No line movement yet."
                     : ""}
