@@ -12,6 +12,9 @@ with connect() as db:
 def key(n):return re.sub('[^a-z]','',unicodedata.normalize('NFD',n.lower()))
 a=p[p.cut==base].copy()
 roster={(t,key(n)):r for (t,n),r in zip(zip(a.team,a.name),a.to_dict('records'))}
+for r in roster.values():
+    games=int(r['last5'])
+    r['window']=[0]*(5-games)+[1]*games
 against=a.groupby('team').against.first().to_dict()
 new=[]
 seen={}
@@ -27,7 +30,7 @@ for day,boxes in days:
             new.append(dict(year=2027,date=day,game=int(gid),post=0,team=team,opp=other,home=x['home'],pts=x['pts'],allowed=teams[other]['pts'],pace=round((x['pace']+teams[other]['pace'])/2,2),threes=x['threes'],att=x['att']))
             for r in list(roster.values()):
                 if r['team']==team:
-                    r['window']=r.get('window',[0]*(5-int(r['last5']))+[1]*int(r['last5']))[1:]+[0]
+                    r['window']=r['window'][1:]+[0]
             for q in x['players']:
                 k=(team,key(q['name']))
                 if k not in roster:
@@ -48,7 +51,7 @@ if new:
     s=pd.read_csv(D/'schedule.csv')
     assert len(g[(g.year==2027)&(g.home==1)])==len(s[s.date<=cut])
     z=pd.DataFrame(roster.values())
-    z['last5']=[sum(r['window']) if 'window' in r else r['last5'] for r in roster.values()]
+    z['last5']=[sum(r['window']) for r in roster.values()]
     z=z.drop(columns='window')
     z['cut']=cut
     h=z.groupby('pid').agg({'a':'sum','m':'sum','prior_a':'first','prior_m':'first'})

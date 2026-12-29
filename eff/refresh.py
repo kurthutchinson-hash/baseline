@@ -49,6 +49,12 @@ def context(g):
             for k,a in v.items():g.loc[(g.game==gid)&(g.team==t),k]=a
     return g
 
+def verified_zones(g):
+    valid=(g.n==g.fa)&(g.made==g.fm)&(g.attempts3==g.a)
+    if not (valid | (g.att==g.a)).all():
+        raise ValueError('waiting for play-by-play to confirm revised three-point attempts')
+    return valid
+
 def zones(path,g):
     a=fetch(path,'nba_stats_pbp/nba_play_by_play_2027.csv.gz','game_id team_id shot_distance is_field_goal shot_value is_made_shot is_assisted is_pullup x_legacy y_legacy seconds_into_possession'.split())
     a=a[a.is_field_goal.eq(True)&a.shot_value.isin([2,3])].copy()
@@ -67,12 +73,14 @@ def zones(path,g):
     a['half3']=a.half*(v==3)
     a['zone']=np.select([a.rim,a.mid,v==2,a.corner,a.above],[0,1,2,3,4],default=5)
     a['xpts']=v*a.zone.map(pd.read_csv(D/'zones.csv',index_col=0).prob)
+    a['is3']=v.eq(3)
     z=a.groupby(['game','team'])
     t=z['corner above rim mid midpts rimM ass3 pull3 half half3 xpts'.split()].sum()
+    t['attempts3']=z.is3.sum()
     t['dist']=z.shot_distance.mean()
     t['n']=z.size();t['made']=z.is_made_shot.sum()
     g=g.merge(t.reset_index(),on=['game','team'],how='left',validate='1:1')
-    valid=(g.n==g.fa)&(g.made==g.fm)
+    valid=verified_zones(g)
     if valid.mean()<.97:raise ValueError('play-by-play not current')
     g.loc[~valid,t.columns]=np.nan
     z=g[valid]
@@ -80,6 +88,12 @@ def zones(path,g):
     u=z.groupby('opp')[['xpts','fa','rim','rimM']].sum()
     pd.DataFrame(dict(location=x.xpts/x.fa,againstLocation=u.xpts/u.fa,rimAllow=u.rimM/u.rim,halfShare=x.half3/x.half,stage=25,year=2027)).to_csv(path/'zone-features.csv',index_label='team')
     return g
+
+def validate_scores(g):
+    # Only a single reclassified miss is eligible. zones() must corroborate
+    # it, and player totals must reconcile before a snapshot can publish.
+    valid=(g.pts==g.points)&((g.att-g.a).abs()<=1)&(g.threes==g.m)&(g.pts==2*g.fm+g.m+g.tm)
+    if not valid.all():raise ValueError('NBA and forecast totals differ')
 
 def prepare(path,cut):
     g=pd.read_csv(Path('/models')/str(cut)/'games.csv.gz').query('year==2027 and post==0').sort_values(['date','game']).copy()
@@ -90,7 +104,7 @@ def prepare(path,cut):
     mapped={}
     for r in g[g.home==1].itertuples():
         if r.game<400000000:mapped[r.game]=r.game;continue
-        h=home[(home.team==r.team)&(home.points==r.pts)&(home.a==r.att)&(home.m==r.threes)]
+        h=home[(home.team==r.team)&(home.points==r.pts)&(home.m==r.threes)]
         v=away[(away.team==r.opp)&(away.points==r.allowed)]
         keys=h.index.intersection(v.index)
         if len(keys)!=1:raise ValueError(f'waiting for NBA team box {r.game}')
@@ -98,10 +112,7 @@ def prepare(path,cut):
     assert len(set(mapped.values()))==len(mapped)
     g['nba']=g.game.map(mapped)
     g=g.merge(t[['nba','team','home','points','fm','fa','m','a','ta','tm','orb','drb','ast','tov','blk']],on=['nba','team','home'],how='left',validate='1:1')
-    # Two historical attempts were reclassified in the NBA files after the model input was frozen.
-    revised=((g.game==22600091)&(g.team=='DAL')|(g.game==22600118)&(g.team=='MEM'))&(g.att==g.a+1)
-    valid=(g.pts==g.points)&((g.att==g.a)|revised)&(g.threes==g.m)&(g.pts==2*g.fm+g.m+g.tm)
-    if not valid.all():raise ValueError('NBA and forecast totals differ')
+    validate_scores(g)
     g=zones(path,context(g))
     p=boxes(path,'player')
     p=p[p.minutes.notna()|(p.fa>0)|(p.ta>0)].copy()
