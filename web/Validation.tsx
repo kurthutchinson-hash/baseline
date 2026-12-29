@@ -95,6 +95,7 @@ const render = (key, v) =>
       ? fmt(v)
       : score(v);
 export function Validation({
+  vegas,
   tab,
   validation: d,
   Table,
@@ -119,6 +120,7 @@ export function Validation({
     year === 2027
       ? teams.map((team) => ({
           team,
+          vegas: vegas ? vegas[team] : null,
           ...Object.fromEntries(
             models.flatMap((m) => {
               const z = live[m].rows[team];
@@ -136,7 +138,8 @@ export function Validation({
     .filter((r) => allowed.includes(r.team))
     .sort(
       (a, b) =>
-        b[model === "Vegas" ? "B" : model] - a[model === "Vegas" ? "B" : model],
+        b[model === "Vegas" ? (vegas ? "vegas" : "B") : model] -
+        a[model === "Vegas" ? (vegas ? "vegas" : "B") : model],
     );
   const z = data.find((x) => x.team === team);
   const market = (
@@ -202,7 +205,10 @@ export function Validation({
           <h2>{team} · Championship chances</h2>
           {kpis([
             ...models.map((m) => [names[m], pct(z[m])]),
-            ["Vegas consensus", "—"],
+            [
+              vegas ? "DraftKings · No vig" : "Vegas",
+              vegas ? pct(z.vegas) : "—",
+            ],
           ])}
           <p>
             Production uses B. A excludes explicit shooting regression. C models
@@ -217,14 +223,17 @@ export function Validation({
               A: 100 * r.A,
               B: 100 * r.B,
               C: 100 * r.C,
+              ...(vegas ? { Vegas: 100 * r.vegas } : {}),
             }))}
-            keys={models}
+            keys={vegas ? [...models, "Vegas"] : models}
             pick={pick}
           />
           <p>
             Title probability (%) · Choose a team above. The model selector
-            orders the table. Market selection reports missing coverage and
-            keeps B as the reference.
+            orders the table.{" "}
+            {vegas
+              ? "Vegas uses one sportsbook with the margin removed."
+              : "Without a matching market, Vegas selection keeps B as the reference."}
           </p>
           <Table
             select={pick}

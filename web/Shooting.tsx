@@ -46,13 +46,20 @@ function Bars({ rows }) {
     </>
   );
 }
-export function Shooting({ Table, lab, data, openForecast }) {
+export function Shooting({
+  Table,
+  lab,
+  data,
+  openForecast,
+  team,
+  pick,
+  options,
+}) {
   const [d, set] = useState<any>(null),
     [error, fail] = useState(false),
     [tab, T] = useState(0),
     [stage, S] = useState("all"),
     [year, Y] = useState(2026),
-    [team, F] = useState("NYK"),
     [point, P] = useState("60"),
     [mode, M] = useState("both"),
     [window, W] = useState("play");
@@ -310,12 +317,7 @@ export function Shooting({ Table, lab, data, openForecast }) {
                   season(2026 - i),
                 ]),
               )}
-              {selector(
-                team,
-                F,
-                "Team",
-                [...data.teams].sort().map((t) => [t, t]),
-              )}
+              {selector(team, pick, "Team", options)}
               {selector(point, P, "Checkpoint", stages)}
             </div>
             <h2>

@@ -6,6 +6,9 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 from db import connect
+import daily
+from datetime import datetime,timedelta
+from fastapi.responses import FileResponse,Response
 app=FastAPI(openapi_url=None,docs_url=None,redoc_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 hits=defaultdict(deque)
@@ -41,11 +44,55 @@ def ready():
     with connect() as db:
         if not db.execute('select 1 from forecasts limit 1').fetchone():return JSONResponse({'status':'initializing'},503)
     return health()
+def warnings(now,expected,cut,created,shot,board,checked):
+    messages=[]
+    late=now.hour>=6
+    if late and cut<expected or now-created>timedelta(hours=26):
+        messages.append('Forecast is stale. Showing the last published results.')
+    if not shot or shot[0]<cut or late and shot[0]<expected or not checked or now-checked>timedelta(hours=26):
+        messages.append('Shooting data is stale. Showing the last published snapshot.')
+    if shot and shot[3]:
+        messages.append(f'Play-by-play is incomplete for {shot[3]} team box scores. Shot location and possession metrics exclude those rows.')
+    if not board or board[0]<cut or late and board[0]<expected or now-board[1]>timedelta(hours=18):
+        messages.append('Vegas odds are stale or unavailable. Check the board date before comparing prices.')
+    return messages
+
+def freshness(db,cut,created):
+    shot=db.execute("""select left(ref,8)::int,captured,ref,(payload->'live'->>'missingPbp')::int
+        from feeds where source='efficiency' order by ref desc limit 1""").fetchone()
+    board=db.execute('select cut,observed from odds where book=%s order by observed desc limit 1',(daily.BOOK,)).fetchone()
+    jobs={n:(at,ok,state) for n,at,ok,state in db.execute('select * from jobs')}
+    expected=daily.expected_cut()
+    now=datetime.now(daily.CT)
+    messages=warnings(now,expected,cut,created,shot,board,jobs.get('shooting',(None,None))[0])
+    for name,(at,ok,state) in jobs.items():
+        if not state.startswith('failed'):continue
+        if name in ('scores','forecast','shooting','vegas'):
+            n=int(state.split()[-1]) if state.split()[-1].isdigit() else 1
+            delay=daily.delays[min(n,len(daily.delays))-1]
+            messages.append(f'{name.capitalize()} refresh pending. Automatic retry scheduled {delay} min after the last attempt.')
+        else:messages.append(f'{name.capitalize()} refresh failed. Showing the last available data.')
+    return dict(expected=expected,warnings=messages,
+        shooting=dict(cut=shot[0],updated=shot[1],revision=shot[2],missingPbp=shot[3]) if shot else None,
+        vegas=dict(cut=board[0],updated=board[1],book=daily.BOOK) if board else None)
+
+def snapshot(key):
+    def read(revision:str=''):
+        with connect() as db:
+            row=db.execute("""select (payload -> %s::text)::text from feeds
+                where source='efficiency' and (%s::text='' or ref=%s) order by ref desc limit 1""",(key,revision,revision)).fetchone()
+        if row:return Response(row[0],media_type='application/json',headers={'Cache-Control':'no-cache'})
+        if revision:return JSONResponse({},404)
+        return FileResponse('dist/eff/'+key+'.json',headers={'Cache-Control':'no-cache'})
+    return read
+for key in ['live','2027','players-2027']:
+    app.add_api_route('/eff/'+key+'.json',snapshot(key),methods=['GET'])
+
 @app.get('/api/status')
 def status():
     with connect() as db:
         r=db.execute('select cut,version,created from forecasts order by cut desc,created desc limit 1').fetchone()
-        return dict(season='2026–27',forecast=r,jobs=db.execute('select * from jobs order by name').fetchall(),feeds=db.execute('select source,count(*),max(captured) from feeds group by source').fetchall())
+        return dict(season='2026–27',forecast=r,freshness=freshness(db,r[0],r[2]) if r else None,jobs=db.execute('select * from jobs order by name').fetchall(),feeds=db.execute('select source,count(*),max(captured) from feeds group by source').fetchall())
 @app.get('/api/forecast')
 def data():
     return cached(int(time.time()//60))
@@ -56,6 +103,7 @@ def cached(minute):
         if not row:return JSONResponse({},503)
         d,created=row
         d['generated']=created
+        d['freshness']=freshness(db,d['last'],created)
         d['failures']=[x[0] for x in db.execute("select name from jobs where state like 'failed%'")]
         d['refresh']=db.execute("select succeeded from jobs where name='scores'").fetchone()
         d['recentShots']=db.execute("""with shots as (

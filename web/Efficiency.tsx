@@ -28,6 +28,9 @@ import {
   unpack,
 } from "./effstats";
 import { Shooting } from "./Shooting";
+import { names as teamNames } from "./sim";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import "./team-picker.css";
 import { Validation } from "./Validation";
 const tabs = [
   "Shooting Overview",
@@ -112,11 +115,18 @@ export const title = (k, l = labels[k] || k) => [
   descriptions[k] || l,
 ];
 const cache = new Map<string, Promise<any>>();
-const get = (k) => {
+const resource = (asset, revision) => {
+  const k =
+    "/eff/" +
+    asset +
+    ".json" +
+    (revision && ["2027", "players-2027", "live"].includes(String(asset))
+      ? "?revision=" + encodeURIComponent(revision)
+      : "");
   if (!cache.has(k))
     cache.set(
       k,
-      fetch("/eff/" + k + ".json")
+      fetch(k)
         .then((r) => {
           if (!r.ok) throw Error(k);
           return r.json();
@@ -350,9 +360,14 @@ function CaseStudy({ live, team, base, Table }) {
 }
 export default function Efficiency(props) {
   const { data: D, Table } = props;
+  const snapshot = D.freshness?.shooting;
+  const get = (key) => resource(key, snapshot?.revision);
   const [tab, T] = useState(0),
     [year, Y] = useState(2027),
-    [team, F] = useState("BOS"),
+    [team, F] = useState(() => {
+      const saved = localStorage.getItem("baseline.shootingTeam");
+      return D.teams.includes(saved) ? saved : "BOS";
+    }),
     [conf, C] = useState("All"),
     [stage, S] = useState("25"),
     [home, H] = useState("All venues"),
@@ -369,9 +384,21 @@ export default function Efficiency(props) {
     allowed = teams.filter(
       (t, i) => conf === "All" || (conf === "East") === i < 15,
     );
+  useEffect(() => {
+    localStorage.setItem("baseline.shootingTeam", team);
+  }, [team]);
+  const options = teams
+    .map((t, i) => [t, teamNames[i]])
+    .sort((a, b) => a[1].localeCompare(b[1]));
   const pick = (t) => {
+    if (!teams.includes(t)) return;
     if (!allowed.includes(t)) C("All");
     F(t);
+  };
+  const step = (delta) => {
+    const pool = options.filter(([t]) => allowed.includes(t));
+    const index = pool.findIndex(([t]) => t === team);
+    pick(pool[(index + delta + pool.length) % pool.length][0]);
   };
   const changeYear = (v) => {
     Y(+v);
@@ -415,7 +442,7 @@ export default function Efficiency(props) {
     return () => {
       active = false;
     };
-  }, [year]);
+  }, [year, snapshot?.revision]);
   const base = useMemo(
     () =>
       state
@@ -432,6 +459,16 @@ export default function Efficiency(props) {
       </section>
     );
   const { a, snap, prior, tracking, live, validation } = state;
+  const board =
+    year === 2027 &&
+    D.boards.find((b) => b[2] === live.cut && b[0] === "DraftKings via ESPN");
+  const implied = (v: number) => (v > 0 ? 100 / (100 + v) : -v / (100 - v));
+  const total =
+    board &&
+    Object.values<number>(board[3]).reduce((s, v) => s + implied(v), 0);
+  const vegas =
+    board &&
+    Object.fromEntries(teams.map((t) => [t, implied(board[3][t]) / total]));
   const ref = snap[stage === "end" ? "60" : stage];
   const cut = stage === "end" || phase === "Playoffs" ? 99999999 : ref.cut;
   const regular = phase === "Regular season";
@@ -513,6 +550,21 @@ export default function Efficiency(props) {
   );
   return (
     <div className="study shots efficiency">
+      {!legacy && (
+        <div className="teamPicker">
+          <button aria-label="Previous team" onClick={() => step(-1)}>
+            <ChevronLeft size={20} />
+          </button>
+          {select("Team", team, pick, options)}
+          <button aria-label="Next team" onClick={() => step(1)}>
+            <ChevronRight size={20} />
+          </button>
+          <span>
+            {options.length} teams ·{" "}
+            {teams.indexOf(team) < 15 ? "Eastern" : "Western"} Conference
+          </span>
+        </div>
+      )}
       <div className="studyTabs">
         {tabs.map((m, i) => (
           <button
@@ -531,12 +583,11 @@ export default function Efficiency(props) {
         </button>
       </div>
       {legacy ? (
-        <Shooting {...props} />
+        <Shooting {...props} team={team} pick={pick} options={options} />
       ) : (
         <>
           <section className="controls">
             <div className="effFilters">
-              {select("Team", team, pick, allowed)}
               {select(
                 "Conference",
                 conf,
@@ -605,14 +656,13 @@ export default function Efficiency(props) {
                 ["A", "A · Core performance"],
                 ["B", "B · Shooting regression"],
                 ["C", "C · Efficiency & variance"],
-                ["Vegas", "Vegas · Consensus"],
+                ["Vegas", vegas ? "Vegas · DraftKings" : "Vegas · Unavailable"],
               ])}
               <button
                 className="accent"
                 onClick={() => {
                   changeYear(2027);
                   C("All");
-                  F("BOS");
                   H("All venues");
                   M("B");
                 }}
@@ -627,7 +677,9 @@ export default function Efficiency(props) {
                 : "No games in this range"}{" "}
               · {list.length} teams ·{" "}
               {model === "Vegas"
-                ? "No verified aligned market"
+                ? vegas
+                  ? "DraftKings title " + pct(vegas[team]) + " (no vig)"
+                  : "No aligned market"
                 : model +
                   " title " +
                   pct(
@@ -642,9 +694,22 @@ export default function Efficiency(props) {
                   )}{" "}
               · Forecasts use full checkpoint data.
             </p>
+            {year === 2027 && (
+              <p>
+                Shooting through {date(live.cut)}
+                {snapshot &&
+                  " · Published " +
+                    snapshot.updated.slice(0, 16).replace("T", " ") +
+                    " UTC"}
+                {board &&
+                  " · DraftKings via ESPN fetched " +
+                    board[1].slice(0, 16).replace("T", " ") +
+                    " UTC"}
+              </p>
+            )}
             {year === 2027 && D.last !== live.cut && (
               <p role="status">
-                Efficiency study frozen at {date(live.cut)}. The official
+                Shooting data is stale through {date(live.cut)}. The official
                 forecast has newer games.
               </p>
             )}
@@ -671,6 +736,7 @@ export default function Efficiency(props) {
               {...{
                 tab,
                 validation,
+                vegas,
                 Table,
                 model,
                 year,
