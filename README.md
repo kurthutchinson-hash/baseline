@@ -1,9 +1,13 @@
-# Baseline
-**Basketball. Measured.** Read-only NBA forecasting for 2026–27.
+# Last Word Hoops
+
+**Basketball. Measured.** Independent NBA analytics, powered by the Baseline
+prediction engine (v1.1) — read-only forecasting for 2026–27.
 
 [Internal site](http://10.11.12.6:8095/) · [Job status](http://10.11.12.6:8095/api/status)
 
-The intended public hostname is baseline.qsaf.net. Public routing and TLS remain owner-managed.
+Current hostnames: baseline.qsaf.net (live) → lastwordhoops.com (owner-managed
+cutover in progress; see DEPLOYMENT.md and SEO.md). Public routing, TLS and
+DNS remain owner-managed.
 
 ## Start here
 - [Architecture](ARCHITECTURE.md) covers the services and [schema](schema.sql).

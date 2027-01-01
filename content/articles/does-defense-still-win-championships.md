@@ -5,7 +5,7 @@ category: NBA Analysis
 tags: [nba, defense, playoffs, coefficients, baseline-v1]
 author: Last Word Hoops Analytics Desk
 featured_image: /og-default.png
-meta_description: The oldest slogan in basketball gets tested against Baseline v1.1's coefficients: defense's weight falls in the playoffs — and its champions still lead it.
+meta_description: Baseline v1.1 tests basketball's oldest slogan: defense's playoff weight falls to 0.186 — and its title favorites still lead the ratings.
 ---
 The oldest slogan in basketball deserves a numbered answer. Baseline v1.1 (games through Dec. 31) says: defense still wins championships, but the sentence needs both halves read out loud.
 

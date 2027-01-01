@@ -61,3 +61,40 @@ Retain the previous release tarball, a protected copy of .env and a database dum
 
 ## Research installation
 After the original schema initializes, follow [BENCHMARK.md](BENCHMARK.md) for the database backup, additive research migrations, bounded job, immutable publication and verification. On Labs these steps have been completed.
+
+## Last Word Hoops updates (January 2027, git-first)
+
+The Labs tree at /opt/baseline is a git checkout tracking
+github.com/kurthutchinson-hash/baseline. Deploy flow (owner runs sudo):
+
+1. Push the branch, then on Labs: `sudo git -C /opt/baseline fetch origin
+   && sudo git -C /opt/baseline checkout <branch>` (root owns the tree;
+   as one1 git hits loose-object permissions).
+2. `cd /opt/baseline/web && npm ci && npm run build` (dist/ is mounted,
+   not baked into the image).
+3. Tag the rollback image: `docker tag baseline:1 baseline:1.pre-<date>`.
+4. `cd /opt/baseline && PYTHONNOUSERSITE=1 docker-compose -p baseline
+   build && PYTHONNOUSERSITE=1 docker-compose -p baseline up -d web worker`
+   (Compose v1 only on Labs; `-p baseline` is mandatory or empty volumes
+   are created).
+5. Verify: /api/health, /robots.txt, /sitemap.xml, /ads.txt (404 until a
+   publisher id is set), /analysis, /teams/miami-heat, then the old
+   surface (/, /#Championship-Forecast, /baseline-vs-vegas).
+
+New env flags (all default off; see MONETIZATION.md) go in
+/opt/baseline/.env. Articles publish by git push — the worker's `cms`
+job re-ingests content/ every 30 minutes; restart web to publish
+immediately.
+
+## Domain cutover (owner-managed: DNS/HAProxy/TLS only)
+
+Pre-cutover, staging is already in place: 301s exist but stay disabled.
+Cutover checklist — 1) DNS for lastwordhoops.com + www → HAProxy frontend;
+2) HAProxy: new frontend + ACME cert, same backend as baseline.qsaf.net;
+3) set PUBLIC_SITE_URL=https://lastwordhoops.com, restart web (canonical,
+sitemap, robots switch over); 4) verify https://lastwordhoops.com and
+www resolve with the new cert and identical content; 5) when authorized,
+set REDIRECT_OLD_HOST=true and restart web — baseline.qsaf.net then 301s
+to the new origin (all paths/query preserved except /api and /eff which
+stay served for internal compatibility). Rollback = unset both vars and
+restart; DNS/HAProxy roll back independently.

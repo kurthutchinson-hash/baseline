@@ -1,5 +1,9 @@
 # Changes
 
+## Last Word Hoops · January 1, 2027
+
+Rebrand of the public product as Last Word Hoops; Baseline preserved as the engine name and mark. Added: original LWH logo system (monogram/lockups/favicon/OG card, self-hosted Archivo), publication routes (/analysis, /analysis/&lt;slug&gt;, /teams, /teams/&lt;slug&gt; for 30 franchises, static pages), Markdown-file CMS with draft/scheduled/published states and revision history, homepage editorial blocks with trending from daily model runs, SEO layer (canonical injection, sitemap, robots, JSON-LD/og per path, staged 301s behind a flag), AdSense/GA4/consent framework fully env-flag-gated and verified against current Google formats (ca-pub- ad code, bare pub- in ads.txt), teams.json, docs (BRANDING/EDITORIAL/MONETIZATION/SEO/PRIVACY). check.mjs extended to the publication pages; passes at 1440 and 390. Ten data-grounded article drafts await owner approval; legal pages draft-only. No statistical model changes: v1.1, WF-3 and SL-1 are untouched.
+
 ## 1.1 · December 17, 2026
 - Deployed isolated internal application, SQL schema, cached predictions, scheduled jobs and private volumes on Labs.
 - Added ten React views, themes, interactive charts, CSV exports, browser scenarios, seed frequencies, conference finals and model diagnostics.
