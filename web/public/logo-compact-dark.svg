@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96">
+  <rect width="96" height="96" rx="14" fill="#102331"/>
+  <g transform="skewX(-8)" fill="none" stroke="#42ebd2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 26v42h12"/>
+    <path d="M40 26l6 42 6-26 6 26 6-42"/>
+    <path d="M76 26v42M90 26v42M76 47h14"/>
+  </g>
+  <path d="M16 78h64" stroke="#ff9256" stroke-width="5" stroke-linecap="round"/>
+  <text x="112" y="56" font-family="Archivo, Arial Narrow, Arial, sans-serif" font-weight="800" font-size="24" letter-spacing="0.4" fill="#f2f6fc">Last Word Hoops</text>
+</svg>

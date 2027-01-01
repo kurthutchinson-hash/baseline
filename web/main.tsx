@@ -453,8 +453,8 @@ function App() {
     <div className={light ? "app light" : "app"}>
       <aside className={open ? "open" : ""}>
         <div className="brand">
-          <img src="/mark.svg" width="42" alt="" />
-          Baseline
+          <img src="/monogram.svg" width="40" alt="" />
+          Last&nbsp;Word Hoops
           <button
             className="mobile"
             aria-label="Close"
@@ -492,7 +492,7 @@ function App() {
             );
           })}
         </nav>
-        <p className="version">Baseline v{D.version} · 50,000 trials</p>
+        <p className="version">Powered by Baseline v{D.version}</p>
       </aside>
       <main>
         <header>
@@ -504,7 +504,8 @@ function App() {
             <Menu />
           </button>
           <b>
-            <span className="mobile">Baseline</span> NBA <span>/</span> 2026–27
+            <span className="mobile">Last Word Hoops</span> NBA{" "}
+            <span>/</span> 2026–27
           </b>
           <div className="right">
             <span className="refresh">
@@ -1033,9 +1034,9 @@ function App() {
                 ·{" "}
               </>
             )}
-            Baseline v{D.version} · 2026–27 · Last forecast refresh{" "}
+            Powered by Baseline v{D.version} · 2026–27 · Last forecast refresh{" "}
             {D.generated.slice(0, 16).replace("T", " ")} UTC · Games through{" "}
-            {date(D.last)} · Independent basketball research
+            {date(D.last)} · Last Word Hoops · Independent basketball research
           </footer>
         </div>
       </main>
