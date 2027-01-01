@@ -25,4 +25,4 @@ None of this makes records worthless — they are real games, and Baseline feeds
 
 Everybody keeps score. Baseline keeps the receipts.
 
-*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
+> **Disclosure:** AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.

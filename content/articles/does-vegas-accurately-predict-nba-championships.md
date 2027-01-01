@@ -25,4 +25,4 @@ The market also drifts. Over the most recent week of captured boards, title prob
 
 So does Vegas predict championships? Better than most columnists, worse than most people assume. It is the single strongest benchmark in the building — and a benchmark is something to measure against, not something to obey. The archived 2013-2025 checkpoints exist so the honest question can be answered over time: not who was closer this week, but whose errors compound and whose don't.
 
-*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
+> **Disclosure:** AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.

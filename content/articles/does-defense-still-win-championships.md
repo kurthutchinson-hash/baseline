@@ -21,4 +21,4 @@ Where the slogan actually dies is one-ended defenses. The Minnesota Timberwolves
 
 The honest synthesis: defense's marginal value drops in the playoffs because every surviving team has some. What remains discriminating is having both ends above average — San Antonio and Boston are the only teams in the top ten whose attack and defense ratings both clear +3.0. The slogan survives with a footnote: defense wins championships, and offense is the footnote that decides which defenses get to keep playing in June.
 
-*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
+> **Disclosure:** AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.

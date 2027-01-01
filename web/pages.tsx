@@ -228,7 +228,7 @@ function Markdown({ body, D, goto }: any) {
       continue;
     }
     if (!L.trim()) { i++; continue; }
-    const p = [];
+    const p = [lines[i++]];
     while (i < lines.length && lines[i].trim() && !/^([-*]>?|::|#)/.test(lines[i])) p.push(lines[i++]);
     blocks.push(<p key={i} dangerouslySetInnerHTML={{ __html: inl(p.join(" ")) }} />);
   }

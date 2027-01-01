@@ -23,4 +23,4 @@ Step three is grading. Game-level forecasts are bucketed into calibration bins: 
 
 What the 50,000 trials do not contain: injuries, trades, motivation, or prayers. A simulation is a disciplined way to be wrong less often — nothing more, and, on the evidence, considerably less than nothing less.
 
-*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
+> **Disclosure:** AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.

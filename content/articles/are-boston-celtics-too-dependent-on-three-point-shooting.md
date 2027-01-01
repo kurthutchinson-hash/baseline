@@ -25,4 +25,4 @@ Two honest caveats. First, an ablation measures one model's sensitivity, not the
 
 Verdict: the Celtics are about as dependent on the three as their title odds are dependent on one feature set — perceptibly, and less than the argument assumes. Everybody has an opinion. The ablation has the last word.
 
-*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
+> **Disclosure:** AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.

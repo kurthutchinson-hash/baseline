@@ -27,4 +27,4 @@ The archive disciplines hindsight. Because every checkpoint is stored, a hot sta
 
 So can an NBA champion be predicted after 25 games? A shortlist, yes. A distribution, yes. A name, no — and a model that would name one right now is a model you should not trust in April.
 
-*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
+> **Disclosure:** AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.

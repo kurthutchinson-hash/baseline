@@ -23,4 +23,4 @@ Is there a version where Miami outperforms the market's number anyway? It has to
 
 So: can the Heat outperform their championship odds? They can comfortably outperform pessimism about their season — 93.0% says the playoffs are the base case, not the upside. The title market is a different animal. The honest read is that Miami's best January move is climbing the seed table, not chasing the flag.
 
-*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
+> **Disclosure:** AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.

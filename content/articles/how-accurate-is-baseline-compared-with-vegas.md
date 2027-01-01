@@ -23,4 +23,4 @@ The archive is the referee. Baseline keeps preseason, 10-game, 25-game and later
 
 So, who wins? On games, the market remains the benchmark to beat and Baseline's calibration says it is beatable where books shade for handle. On the title board, the honest answer is that they disagree loudly, and only June gets to grade it. We will have the receipts either way.
 
-*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
+> **Disclosure:** AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.
