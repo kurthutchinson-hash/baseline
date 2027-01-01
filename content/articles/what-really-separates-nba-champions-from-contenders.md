@@ -1,9 +1,11 @@
 ---
 title: What Really Separates NBA Champions From Contenders
-state: draft
+state: published
 category: Statistical Research
 tags: [nba, championship-forecasts, defense, attack-ratings, baseline-v1]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Baseline v1.1's 2013-2025 archive keeps making the same point: contenders have one good end of the floor. Champions have both.
 ---
@@ -20,3 +22,5 @@ The ratio tells the story better than any single number. Multiply attack by defe
 The limits deserve a sentence. Baseline v1.1 is a rating-and-simulation engine with a cutoff of Dec. 31, 2026; it does not know your roster opinions, and its top ten is a probability ranking, not a prophecy — a 36.6% favorite still loses the title 63.4% of the time. But the archive keeps repeating the same structural finding across thirteen seasons, and the current board obeys it: two-way teams at the top, one-way teams one headline away from a first-round exit.
 
 The contenders argue. The coefficients have the last word.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

@@ -1,9 +1,11 @@
 ---
 title: Can the Miami Heat Outperform Their Championship Odds?
-state: draft
+state: published
 category: Team Breakdowns
 tags: [nba, miami-heat, seed-distribution, baseline-v1, playoffs]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Baseline v1.1 gives Miami 93.0% to make the playoffs and 0.26% to win a title. The market says 3.7%. Both numbers are the story.
 ---
@@ -20,3 +22,5 @@ The shooting block pushes the same direction. Miami's title probability falls fr
 Is there a version where Miami outperforms the market's number anyway? It has to pass through the play-in (21.8% chance), then win a first round without the margin to outscore anyone in the model's top ten, then two more series against teams like the San Antonio Spurs (+6.9 defense) and the Boston Celtics (+6.8). Baseline does not model lineup changes, and it is slightly overconfident in mid-to-high probability bands, so humility about the 0.26% is fair. Humility cuts both ways: the archived checkpoints show Miami's own 2013 title probability at 7.96% in the preseason and 6.8% after 10 games — and that team reached the Finals, losing to San Antonio. A 7% team can win four unlikely series. A 0.26% team needs the improbable stacked.
 
 So: can the Heat outperform their championship odds? They can comfortably outperform pessimism about their season — 93.0% says the playoffs are the base case, not the upside. The title market is a different animal. The honest read is that Miami's best January move is climbing the seed table, not chasing the flag.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

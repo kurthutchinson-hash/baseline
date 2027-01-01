@@ -1,9 +1,11 @@
 ---
 title: Does Three-Point Shooting Volatility Matter in the Playoffs?
-state: draft
+state: published
 category: Statistical Research
 tags: [nba, three-point-shooting, playoffs, sl-1, model-coefficients]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Baseline v1.1 refits its coefficients for the postseason, and its shooting ablations give the hot-hand folklore far less credit than advertised.
 ---
@@ -20,3 +22,5 @@ Where does three-point shooting enter? Through SL-1, the shooting and scoring-ef
 The series structure supports the same reading. The model gives Boston a 67.5% chance to reach the conference finals and San Antonio 64.5% — team-level probabilities that barely budge week to week, not streak-driven coin flips. A seven-game series is a large enough sample that ratings reassert themselves: volatility decides games, profiles decide series.
 
 The honest limit: Baseline v1.1 does not forecast shooting variance, it represents it. The 50,000 trials carry a spread that allows for cold streaks, and the calibration record shows the model runs slightly overconfident in mid-to-high probability bands — games it calls 65% wins land closer to 61%. Playoff-side season forecasts are scored with Brier and log loss as they accumulate, and the archived 2013-2025 checkpoints keep the model honest about what a short sample can and cannot tell you.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

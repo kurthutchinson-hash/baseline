@@ -1,9 +1,11 @@
 ---
 title: How 50,000 Simulations Predict an NBA Season
-state: draft
+state: published
 category: Baseline Research
 tags: [nba, monte-carlo, simulation, methodology, baseline-v1]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Inside Baseline v1.1: attack and defense ratings, 50,000 Monte Carlo replays of the season, and what comes out the other side.
 ---
@@ -20,3 +22,5 @@ What comes out is layered. The San Antonio Spurs win 36.6% of trials, reach the 
 Step three is grading. Game-level forecasts are bucketed into calibration bins: when Baseline says 55%, the games win 53.4% of the time (2,238 games). The model slightly overstates confidence in the 65-to-85% bands, and we say so because the bins say so. Season forecasts are scored with Brier and log loss against the archived 2013-2025 record, where the annual game-level Brier sits near 0.21.
 
 What the 50,000 trials do not contain: injuries, trades, motivation, or prayers. A simulation is a disciplined way to be wrong less often — nothing more, and, on the evidence, considerably less than nothing less.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

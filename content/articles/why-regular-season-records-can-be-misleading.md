@@ -1,9 +1,11 @@
 ---
 title: Why Regular-Season Records Can Be Misleading
-state: draft
+state: published
 category: NBA Analysis
 tags: [nba, standings, point-margin, schedule-strength, baseline-v1]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Two 20-13 teams, two very different basketball teams. Baseline v1.1 reads margin, ratings and schedule — and the standings lie accordingly.
 ---
@@ -22,3 +24,5 @@ The Minnesota Timberwolves illustrate the trap on the other side: 22-13 with the
 None of this makes records worthless — they are real games, and Baseline feeds them into its ratings. But records are a summary of results, not a description of quality, and quality is what travels to April. The playoff bracket will be seeded by the Wins column. The outcomes, as the 2013-2025 archive keeps demonstrating, are chosen by what sits underneath it.
 
 Everybody keeps score. Baseline keeps the receipts.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

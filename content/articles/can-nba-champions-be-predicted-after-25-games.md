@@ -1,9 +1,11 @@
 ---
 title: Can NBA Champions Be Predicted After 25 Games?
-state: draft
+state: published
 category: Championship Forecasts
 tags: [nba, championship-forecasting, baseline-v1, monte-carlo, backtesting]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Baseline v1.1 archived 25-game title probabilities for every team from 2013-2025. Here is what a quarter-season can and cannot predict.
 ---
@@ -24,3 +26,5 @@ The fine print is where the character is. Boston's finals probability, 51.2%, is
 The archive disciplines hindsight. Because every checkpoint is stored, a hot start this January can be compared against twelve prior seasons of hot starts, some of which meant everything and some nothing. The product is not a name; it is a probability distribution with receipts.
 
 So can an NBA champion be predicted after 25 games? A shortlist, yes. A distribution, yes. A name, no — and a model that would name one right now is a model you should not trust in April.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

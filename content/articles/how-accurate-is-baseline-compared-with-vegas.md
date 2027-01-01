@@ -1,9 +1,11 @@
 ---
 title: How Accurate Is Baseline Compared With Vegas?
-state: draft
+state: published
 category: Baseline Research
 tags: [nba, model-vs-market, calibration, brier-score, baseline-v1]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Baseline v1.1 against 17 captured odds boards: where the model beats the market, where the market wins, and the calibration bins that grade both.
 ---
@@ -20,3 +22,5 @@ Which side is closer to right is not settled by vibes, and the week's tape cuts 
 The archive is the referee. Baseline keeps preseason, 10-game, 25-game and later checkpoints of every team's title probability for every season from 2013 through 2025, scored with Brier and log loss per team-season. In the test rows on file, its 25-game numbers pointed at the 2014 Spurs (19.0%) and 2015 Warriors (32.4%) before the rings arrived, while the record also preserves its misses for the public to use.
 
 So, who wins? On games, the market remains the benchmark to beat and Baseline's calibration says it is beatable where books shade for handle. On the title board, the honest answer is that they disagree loudly, and only June gets to grade it. We will have the receipts either way.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

@@ -1,9 +1,11 @@
 ---
 title: Are the Boston Celtics Too Dependent on Three-Point Shooting?
-state: draft
+state: published
 category: Team Breakdowns
 tags: [nba, boston-celtics, three-point-shooting, sl-1, ablation]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Strip the shooting features from Baseline v1.1 and Boston's title odds barely move. The Celtics' floor is defense, not the three.
 ---
@@ -22,3 +24,5 @@ The contrast case makes the method clearer. For the Miami Heat, adding the same 
 Two honest caveats. First, an ablation measures one model's sensitivity, not the world; if Boston's defense were partly three-point shooting in disguise, the split could be misattributed — though a +10.5 margin and a 97.4% share of the No. 1 seed suggest the floor is real, whatever paints it. Second, Baseline does not forecast hot shooting. Volatility is expressed as spread across 50,000 trials, not predicted, so a cold April would not be in the forecast; it would land inside the uncertainty the forecast already admits.
 
 Verdict: the Celtics are about as dependent on the three as their title odds are dependent on one feature set — perceptibly, and less than the argument assumes. Everybody has an opinion. The ablation has the last word.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

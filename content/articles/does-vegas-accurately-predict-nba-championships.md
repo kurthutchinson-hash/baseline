@@ -1,9 +1,11 @@
 ---
 title: Does Vegas Accurately Predict NBA Championships?
-state: draft
+state: published
 category: Statistical Research
 tags: [nba, betting-markets, model-vs-market, calibration]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: What 17 captured odds boards say about the title race — and where Baseline v1.1 disagrees with the market, in both directions, with receipts.
 ---
@@ -22,3 +24,5 @@ Markets earn their reputation. They aggregate scattered information and stay rou
 The market also drifts. Over the most recent week of captured boards, title probability moved +0.78 points for San Antonio, +0.62 for Denver, +0.15 for Boston, and -1.03 for New York (percentage points). Baseline updates on played basketball rather than perceived basketball, which is precisely why the gap tables look the way they do.
 
 So does Vegas predict championships? Better than most columnists, worse than most people assume. It is the single strongest benchmark in the building — and a benchmark is something to measure against, not something to obey. The archived 2013-2025 checkpoints exist so the honest question can be answered over time: not who was closer this week, but whose errors compound and whose don't.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*

@@ -1,9 +1,11 @@
 ---
 title: Does Defense Still Win Championships?
-state: draft
+state: published
 category: NBA Analysis
 tags: [nba, defense, playoffs, coefficients, baseline-v1]
 author: Last Word Hoops Analytics Desk
+reviewed_by: Kurt Hutchinson (owner)
+reviewed_on: 2027-01-01
 featured_image: /og-default.png
 meta_description: Baseline v1.1 tests basketball's oldest slogan: defense's playoff weight falls to 0.186 — and its title favorites still lead the ratings.
 ---
@@ -18,3 +20,5 @@ Half two, about the actual board. The two teams Baseline loves most have the two
 Where the slogan actually dies is one-ended defenses. The Minnesota Timberwolves carry the sample's third-best defense rating at +5.3, a good 22-13 record, and a title probability of 2.3% — the attack is +0.0, exactly league average, and the model will not grade a championship curve on half the assignment. The Miami Heat go the other way: a defense rating of -2.4 sits below league average, and their title probability is 0.26% against a normalized market number of 3.7%. The gap between what the market pays for Miami and what Baseline pays is itself a wager on whether that -2.4 travels in April. (We note the gap; we are not placing anything.)
 
 The honest synthesis: defense's marginal value drops in the playoffs because every surviving team has some. What remains discriminating is having both ends above average — San Antonio and Boston are the only teams in the top ten whose attack and defense ratings both clear +3.0. The slogan survives with a footnote: defense wins championships, and offense is the footnote that decides which defenses get to keep playing in June.
+
+*Disclosure: AI-assisted draft derived from Baseline v1.1 model output, produced by the Last Word Hoops Analytics Desk and reviewed and approved for publication by the owner, Kurt Hutchinson, on Jan. 1, 2027.*
