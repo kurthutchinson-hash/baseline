@@ -4,6 +4,7 @@ from datetime import datetime,timedelta,timezone
 import daily
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.executors.pool import ThreadPoolExecutor
+from cms import ingest as cms_ingest
 from psycopg.types.json import Jsonb
 from db import connect
 from feed import scores, injuries, transactions, rosters
@@ -89,13 +90,15 @@ def recover():
 def pulse(): (root/'pulse').touch()
 if __name__=='__main__':
     initialize()
+    try:print('cms ingested articles:',cms_ingest())
+    except Exception as e:print('cms ingest failed:',e)
     pulse()
     with connect() as db: fresh=not db.execute('select 1 from forecasts').fetchone()
     if fresh:job('validation',lambda:publish(True))
     s=BlockingScheduler(timezone='America/Chicago',executors={'default':ThreadPoolExecutor(1),'heartbeat':ThreadPoolExecutor(1)})
     s.add_job(pulse,'interval',seconds=60,executor='heartbeat')
     s.add_job(recover,'interval',minutes=1,id='daily-refresh',next_run_time=datetime.now(timezone.utc),misfire_grace_time=3600)
-    for name,fn,t in [('odds',odds,dict(hour='*/6')),('validation',lambda:publish(True),dict(day_of_week='sun',hour=3)),('injuries',injuries,dict(hour='*/2',minute=10)),('rosters',rosters,dict(hour=4,minute=30)),('transactions',transactions,dict(hour=4,minute=20))]:
+    for name,fn,t in [('odds',odds,dict(hour='*/6')),('validation',lambda:publish(True),dict(day_of_week='sun',hour=3)),('injuries',injuries,dict(hour='*/2',minute=10)),('rosters',rosters,dict(hour=4,minute=30)),('transactions',transactions,dict(hour=4,minute=20)),('cms',cms_ingest,dict(minutes=30))]:
         s.add_job(job,'cron',args=[name,fn],id=name,misfire_grace_time=3600,**t)
     print([(x.id,str(x.trigger)) for x in s.get_jobs()])
     if fresh:job('scores',scores)

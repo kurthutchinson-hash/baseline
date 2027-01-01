@@ -1,5 +1,5 @@
 import Benchmark from "./Benchmark";
-import { ChartSpline, Crosshair } from "lucide-react";
+import { ChartSpline, Crosshair, Newspaper, ShieldCheck } from "lucide-react";
 import { modes } from "./Shooting";
 import Efficiency from "./Efficiency";
 import React, { useState } from "react";
@@ -37,6 +37,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Lab } from "./Lab";
+import { Pages, parseView, HomeEditorial } from "./pages";
 import { names } from "./sim";
 import "./style.css";
 const sections = [
@@ -264,8 +265,16 @@ function App() {
     [mode, setMode] = useState("base"),
     [filter, F] = useState(""),
     [board, B] = useState(0);
+  const [view, V] = useState(parseView(location.pathname));
+  function goto(url) {
+    window.history.pushState(null, "", url);
+    V(parseView(url));
+    O(false);
+    window.scrollTo(0, 0);
+  }
   function go(i, t = "") {
     P(i);
+    V(null);
     O(false);
     Q("");
     F("");
@@ -278,7 +287,10 @@ function App() {
     window.scrollTo(0, 0);
   }
   React.useEffect(() => {
-    window.onpopstate = window.onhashchange = () =>
+    window.onpopstate = window.onhashchange = () => {
+      const v = parseView(location.pathname);
+      V(v);
+      if (v) return;
       location.pathname === "/baseline-vs-vegas"
         ? P(10)
         : P(
@@ -291,6 +303,7 @@ function App() {
               ),
             ),
           );
+    };
   }, []);
   const lab =
     D.shootingLab?.cut === D.last && D.shootingLab?.version === "SL-1"
@@ -465,6 +478,21 @@ function App() {
         </div>
         <p className="tag">Basketball. Measured.</p>
         <nav>
+          <small>Publication</small>
+          <button
+            className={view && (view.kind === "analysis" || view.kind === "article") ? "active" : ""}
+            onClick={() => goto("/analysis")}
+          >
+            <Newspaper size={17} />
+            Analysis
+          </button>
+          <button
+            className={view && (view.kind === "teams" || view.kind === "team") ? "active" : ""}
+            onClick={() => goto("/teams")}
+          >
+            <ShieldCheck size={17} />
+            Teams
+          </button>
           {sections.map((s, i) => {
             let Icon = icons[i];
             return (
@@ -525,6 +553,10 @@ function App() {
           </div>
         </header>
         <div className="wrap">
+          {view ? (
+            <Pages view={view} D={D} goto={goto} />
+          ) : (
+            <>
           <div className="row">
             <h1>{sections[page]}</h1>
             {[0, 1, 2, 5].includes(page)
@@ -596,6 +628,7 @@ function App() {
           )}
           {page === 0 && (
             <>
+            <HomeEditorial D={D} goto={goto} />
               <div className="hero">
                 <div>
                   <small>
@@ -1027,6 +1060,8 @@ function App() {
               />
             </section>
           )}
+          </>
+          )}
           <footer>
             {D.refresh?.[0] && (
               <>
@@ -1037,6 +1072,27 @@ function App() {
             Powered by Baseline v{D.version} · 2026–27 · Last forecast refresh{" "}
             {D.generated.slice(0, 16).replace("T", " ")} UTC · Games through{" "}
             {date(D.last)} · Last Word Hoops · Independent basketball research
+            <br />
+            <span className="flinks">
+              {[
+                ["/about", "About"],
+                ["/baseline", "The Baseline engine"],
+                ["/editorial-policy", "Editorial policy"],
+                ["/corrections", "Corrections"],
+                ["/disclaimer", "Disclaimer"],
+              ].map(([u, t]) => (
+                <a
+                  key={u}
+                  href={u}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goto(u);
+                  }}
+                >
+                  {t}
+                </a>
+              ))}
+            </span>
           </footer>
         </div>
       </main>

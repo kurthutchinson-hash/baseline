@@ -145,14 +145,39 @@ def cached(minute):
         return d
 from benchmark_api import router
 app.include_router(router)
+TEAMS={}
+TSLUG={}
+try:
+    TEAMS=json.load(open('teams.json'))
+    TSLUG={re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',x['name'].lower())).strip('-'):k for k,x in TEAMS.items()}
+except Exception:pass
+def q(s):return (s or '').replace('&','&amp;').replace('"','&quot;').replace('<','&lt;')
 def base_url(req):return SITE or ('https://'+CANON_HOST if CANON_HOST else 'https://'+(req.headers.get('x-forwarded-host') or req.headers.get('host','')).split(':')[0].strip().lower())
 def head(req,path):
     h=['<link rel="canonical" href="%s%s">'%(base_url(req),path)]
     gsv=os.getenv('GOOGLE_SITE_VERIFICATION','').strip()
     if gsv:h.append('<meta name="google-site-verification" content="%s">'%gsv)
-    if PUB_OK and env('ADSENSE_VERIFICATION_ENABLED'):h.append('<meta name="google-adsense-account" content="%s">'%PUB_ID)
+    if PUB_OK and env('ADSENSE_VERIFICATION_ENABLED'):h.append('<meta name="google-adsense-account" content="ca-%s">'%PUB_ID)
     if GA_ON:h.append('<script src="/consent.js"></script><script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script><script src="/gtag.js"></script>'%GA_ID)
-    if ADS_ON and env('ADSENSE_AUTO_ADS_ENABLED'):h.append('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>'%PUB_ID)
+    if ADS_ON and env('ADSENSE_AUTO_ADS_ENABLED'):h.append('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-%s" crossorigin="anonymous"></script>'%PUB_ID)
+    if path.startswith('/analysis/'):
+        try:
+            with connect() as db:
+                a=db.execute("""select title,meta_description,coalesce(published_at,now()),author from articles
+                    where slug=%s and (state='published' or (state='scheduled' and publish_at<=now()))""",(path.split('/')[-1],)).fetchone()
+            if a:
+                h+=['<meta property="og:type" content="article">','<meta property="og:title" content="%s">'%q(a[0]),
+                    '<meta property="og:description" content="%s">'%q(a[1] or a[0]),
+                    '<script type="application/ld+json">%s</script>'%json.dumps({"@context":"https://schema.org","@type":"Article","headline":a[0],"description":a[1] or a[0],"author":{"@type":"Organization","name":a[3]},"datePublished":str(a[2]),"publisher":{"@type":"Organization","name":"Last Word Hoops","url":base_url(req)},"mainEntityOfPage":base_url(req)+path},ensure_ascii=False)]
+        except Exception:pass
+    elif path.startswith('/teams/') and len(path)>7:
+        abbr=TSLUG.get(path.split('/')[-1])
+        if abbr:
+            n=TEAMS[abbr]['name']
+            h+=['<meta property="og:title" content="%s — team outlook — Last Word Hoops">'%q(n),
+                '<meta property="og:description" content="Baseline model projections, probability lines and efficiency profile for the %s."%q(n)',
+                '<script type="application/ld+json">%s</script>'%json.dumps({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":base_url(req)+"/"},{"@type":"ListItem","position":2,"name":"Teams","item":base_url(req)+"/teams"},{"@type":"ListItem","position":3,"name":n,"item":base_url(req)+path}]},ensure_ascii=False),
+                '<script type="application/ld+json">%s</script>'%json.dumps({"@context":"https://schema.org","@type":"SportsTeam","name":n,"sport":"Basketball","url":base_url(req)+path},ensure_ascii=False)]
     return ''.join(h)
 def page(req,path):
     html=open('dist/index.html',encoding='utf-8').read()
@@ -169,10 +194,12 @@ def adstxt():
 @app.get('/sitemap.xml')
 def sitemap():
     if not SITE and not CANON_HOST:return JSONResponse({'error':'set PUBLIC_SITE_URL or CANONICAL_HOST'},503)
-    urls=['/','/baseline-vs-vegas']
+    urls=['/','/baseline-vs-vegas','/teams']+['/teams/'+s for s in sorted(TSLUG)]
     try:
         with connect() as db:
-            urls+=['/'+r[0] for r in db.execute("select slug from articles where state='published' and coalesce(published_at,now())<=now() order by published_at desc limit 10000")]
+            arts=[(r[0],r[1]) for r in db.execute("select slug,type from articles where state='published' and coalesce(published_at,now())<=now() order by published_at desc limit 10000")]
+        if any(t=='article' for s,t in arts):urls.insert(1,'/analysis')
+        urls+=['/'+s for s,t in arts]
     except Exception:pass
     body='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>%s%s</loc></url>'%(SITE or 'https://'+CANON_HOST,u) for u in urls)+'</urlset>'
     return Response(body,media_type='application/xml')
@@ -186,6 +213,37 @@ def consent():
 def gtag():
     if not GA_ON:return Response('',404,media_type='application/javascript')
     return Response("if(window.dataLayer){gtag('js',new Date());gtag('config','%s',{'send_page_view':true})}"%GA_ID,media_type='application/javascript',headers={'Cache-Control':'no-cache'})
+@app.get('/api/config')
+def config():
+    return {'adsense':{'enabled':ADS_ON,'client':'ca-'+PUB_ID if ADS_ON else '',
+        'slots':dict(home=os.getenv('ADSENSE_HOME_SLOT',''),article=os.getenv('ADSENSE_ARTICLE_SLOT',''),
+        sidebar=os.getenv('ADSENSE_SIDEBAR_SLOT',''),team=os.getenv('ADSENSE_TEAM_SLOT',''),
+        footer=os.getenv('ADSENSE_FOOTER_SLOT',''))},
+        'ga4':GA_ON,'newsletter':env('NEWSLETTER_ENABLED')}
+@app.get('/api/articles')
+def articles():
+    try:
+        with connect() as db:
+            rows=db.execute("""select slug,title,dek,category,tags,author,
+                coalesce(published_at,publish_at),meta_description,featured_image
+                from articles where state='published'
+                or (state='scheduled' and publish_at<=now())
+                order by coalesce(published_at,publish_at) desc nulls last limit 60""").fetchall()
+    except Exception:rows=[]
+    return [dict(zip(('slug','title','dek','category','tags','author','published_at','meta_description','featured_image'),r)) for r in rows]
+@app.get('/api/article/{slug}')
+def article(slug:str):
+    if not re.fullmatch(r'[a-z0-9-]{3,80}',slug):return JSONResponse({'error':'not found'},404)
+    r=None
+    try:
+        with connect() as db:
+            r=db.execute("""select slug,title,dek,body,category,tags,author,
+                coalesce(published_at,publish_at),updated_at,featured_image,meta_description
+                from articles where slug=%s and (state='published'
+                or (state='scheduled' and publish_at<=now()))""",(slug,)).fetchone()
+    except Exception:pass
+    if not r:return JSONResponse({'error':'not found'},404)
+    return dict(zip(('slug','title','dek','body','category','tags','author','published_at','updated_at','featured_image','meta_description'),r))
 @app.get('/{path:path}')
 def spa(req:Request,path:str):
     if path.startswith('api/'):return JSONResponse({'error':'not found'},404)
