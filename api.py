@@ -1,17 +1,32 @@
-import time, os, json, ipaddress
+import time, os, json, re, ipaddress
 from functools import lru_cache
 from collections import deque, defaultdict
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 from db import connect
 import daily
 from datetime import datetime,timedelta
-from fastapi.responses import FileResponse,Response
+from fastapi.responses import FileResponse,Response,RedirectResponse
 app=FastAPI(openapi_url=None,docs_url=None,redoc_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 hits=defaultdict(deque)
+GT=['https://www.googletagmanager.com','https://www.google-analytics.com','https://*.googletagmanager.com','https://*.google-analytics.com','https://*.analytics.google.com']
+ADS=['https://pagead2.googlesyndication.com','https://adservice.google.com','https://tpc.googlesyndication.com','https://*.googlesyndication.com','https://googleads.g.doubleclick.net','https://ade.googlesyndication.com','https://td.doubleclick.net']
+def env(b):return os.getenv(b,'false').lower()=='true'
+SITE=os.getenv('PUBLIC_SITE_URL','').rstrip('/')
+CANON_HOST=os.getenv('CANONICAL_HOST','')
+OLD_HOSTS=[x.strip().lower() for x in os.getenv('OLD_HOSTS','baseline.qsaf.net').split(',') if x.strip()]
+PUB_ID=os.getenv('ADSENSE_PUBLISHER_ID','').strip()
+PUB_OK=bool(re.fullmatch(r'pub-\d{6,20}',PUB_ID))
+ADS_ON=env('ADSENSE_ENABLED') and PUB_OK
+GA_ID=os.getenv('GA4_MEASUREMENT_ID','').strip()
+GA_ON=env('GA4_ENABLED') and bool(re.fullmatch(r'[A-Za-z0-9-]{6,32}',GA_ID))
+def sec():
+    scr=["'self'"];con=["'self'"];img=["'self'","data:"];frm=[]
+    if GA_ON:scr+=GT;con+=GT;img+=GT
+    if ADS_ON:scr+=ADS;con+=ADS;img+=ADS;frm+=ADS
+    return '; '.join(["default-src 'self'","script-src "+" ".join(scr),"style-src 'self' 'unsafe-inline'","img-src "+" ".join(img),"connect-src "+" ".join(con),"frame-src "+" ".join(frm or ["'none'"]),"frame-ancestors 'none'","base-uri 'none'","object-src 'none'"])
 @app.middleware("http")
 async def guard(req:Request,call_next):
     peer=req.client.host
@@ -33,8 +48,13 @@ async def guard(req:Request,call_next):
         while q and q[0]<now-60:q.popleft()
         if len(q)>=90:return JSONResponse({'error':'rate limit'},429)
         q.append(now)
+    host=(req.headers.get('x-forwarded-host') or req.headers.get('host','')).split(':')[0].strip().lower()
+    if env('REDIRECT_OLD_HOST') and SITE and host in OLD_HOSTS and not req.url.path.startswith(('/api/','/eff/')):
+        r=RedirectResponse(SITE+req.url.path+(('?'+req.url.query) if req.url.query else ''),301)
+        print(json.dumps(dict(path=req.url.path[:150],status=301)))
+        return r
     res=await call_next(req)
-    res.headers.update({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"})
+    res.headers.update({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':sec()})
     print(json.dumps(dict(path=req.url.path[:150],status=res.status_code)))
     return res
 @app.get('/health')
@@ -125,4 +145,51 @@ def cached(minute):
         return d
 from benchmark_api import router
 app.include_router(router)
-app.mount('/',StaticFiles(directory='dist',html=True))
+def base_url(req):return SITE or ('https://'+CANON_HOST if CANON_HOST else 'https://'+(req.headers.get('x-forwarded-host') or req.headers.get('host','')).split(':')[0].strip().lower())
+def head(req,path):
+    h=['<link rel="canonical" href="%s%s">'%(base_url(req),path)]
+    gsv=os.getenv('GOOGLE_SITE_VERIFICATION','').strip()
+    if gsv:h.append('<meta name="google-site-verification" content="%s">'%gsv)
+    if PUB_OK and env('ADSENSE_VERIFICATION_ENABLED'):h.append('<meta name="google-adsense-account" content="%s">'%PUB_ID)
+    if GA_ON:h.append('<script src="/consent.js"></script><script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script><script src="/gtag.js"></script>'%GA_ID)
+    if ADS_ON and env('ADSENSE_AUTO_ADS_ENABLED'):h.append('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>'%PUB_ID)
+    return ''.join(h)
+def page(req,path):
+    html=open('dist/index.html',encoding='utf-8').read()
+    return Response(html.replace('</head>',head(req,path)+'</head>',1),media_type='text/html',headers={'Cache-Control':'no-cache'})
+@app.get('/robots.txt')
+def robots():
+    lines=['User-agent: *','Disallow: /api/','Disallow: /eff/']
+    if SITE or CANON_HOST:lines.append('Sitemap: %s/sitemap.xml'%(SITE or 'https://'+CANON_HOST))
+    return Response('\n'.join(lines)+'\n',media_type='text/plain')
+@app.get('/ads.txt')
+def adstxt():
+    if not PUB_OK:return Response('not configured\n',404,media_type='text/plain')
+    return Response('google.com, %s, DIRECT, f08c47fec0942fa0\n'%PUB_ID,media_type='text/plain')
+@app.get('/sitemap.xml')
+def sitemap():
+    if not SITE and not CANON_HOST:return JSONResponse({'error':'set PUBLIC_SITE_URL or CANONICAL_HOST'},503)
+    urls=['/','/baseline-vs-vegas']
+    try:
+        with connect() as db:
+            urls+=['/'+r[0] for r in db.execute("select slug from articles where state='published' and coalesce(published_at,now())<=now() order by published_at desc limit 10000")]
+    except Exception:pass
+    body='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>%s%s</loc></url>'%(SITE or 'https://'+CANON_HOST,u) for u in urls)+'</urlset>'
+    return Response(body,media_type='application/xml')
+@app.get('/consent.js')
+def consent():
+    if not GA_ON:return Response('',404,media_type='application/javascript')
+    js="window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});"
+    if env('CONSENT_GRANTED_DEFAULTS'):js+="gtag('consent','update',{'ad_storage':'granted','ad_user_data':'granted','ad_personalization':'granted','analytics_storage':'granted'});"
+    return Response(js,media_type='application/javascript',headers={'Cache-Control':'no-cache'})
+@app.get('/gtag.js')
+def gtag():
+    if not GA_ON:return Response('',404,media_type='application/javascript')
+    return Response("if(window.dataLayer){gtag('js',new Date());gtag('config','%s',{'send_page_view':true})}"%GA_ID,media_type='application/javascript',headers={'Cache-Control':'no-cache'})
+@app.get('/{path:path}')
+def spa(req:Request,path:str):
+    if path.startswith('api/'):return JSONResponse({'error':'not found'},404)
+    f=os.path.normpath(os.path.join('dist',path))
+    if os.path.isfile(f):return FileResponse(f,headers={'Cache-Control':'public,max-age=31536000,immutable' if path.startswith('assets/') else 'no-cache'})
+    if '.' in os.path.basename(path):return Response('Not found',404)
+    return page(req,'/'+path)
